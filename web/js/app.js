@@ -105,8 +105,8 @@ const App = {
 
   imagenProducto(p) {
     return p.imagen || "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#F7F3EA"/>' +
-      '<g fill="none" stroke="#669BBC" stroke-width="3" stroke-linejoin="round"><path d="M160 220h80l-6 90h-68z"/>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#EBE3D6"/>' +
+      '<g fill="none" stroke="#9B7E5C" stroke-width="2.5" stroke-linejoin="round"><path d="M160 220h80l-6 90h-68z"/>' +
       '<path d="M180 220v-12a20 20 0 0 1 40 0v12"/></g></svg>');
   },
 

@@ -90,7 +90,7 @@ const Rostro = {
   },
 
   // Dibuja el «escaneo» sobre la cámara: esquinas alrededor del rostro y malla de puntos faciales.
-  dibujarEscaneo(lienzo, video, det, color = "#669BBC") {
+  dibujarEscaneo(lienzo, video, det, color = "#D7BA92") {
     const W = video.videoWidth, H = video.videoHeight;
     if (!W || !lienzo) return;
     if (lienzo.width !== W) { lienzo.width = W; lienzo.height = H; }
@@ -287,7 +287,7 @@ class RegistroFacial {
 
   // Muestra el escaneo del rostro y una etiqueta con la calidad de la foto.
   escaneo(det, q) {
-    Rostro.dibujarEscaneo(this.$("lienzo"), this.camara.video, det, q.ok ? "#669BBC" : "#C1121F");
+    Rostro.dibujarEscaneo(this.$("lienzo"), this.camara.video, det, q.ok ? "#D7BA92" : "#B44C3E");
     const chip = this.$("chip");
     chip.hidden = false;
     chip.className = `chip-escaneo ${q.ok ? "" : "error"}`;
