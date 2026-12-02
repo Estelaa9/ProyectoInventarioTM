@@ -130,7 +130,11 @@ const App = {
   async cargarSesion() {
     this.sesion = await this.api("sesion");
     document.title = document.title.replace("{tienda}", this.sesion.tienda);
-    document.querySelectorAll("[data-tienda]").forEach((el) => (el.textContent = this.sesion.tienda));
+    document.querySelectorAll("[data-tienda]").forEach((el) => {
+      const img = el.querySelector("img");
+      if (img) img.alt = this.sesion.tienda;
+      else el.textContent = this.sesion.tienda;
+    });
     return this.sesion;
   },
 

@@ -1,6 +1,6 @@
 {
   "descripcion": "Catálogo del inventario. Se actualiza solo y se carga al iniciar con una base de datos nueva.",
-  "actualizado": "2026-12-02T15:40:18",
+  "actualizado": "2026-12-02T17:07:26",
   "proveedores": [],
   "productos": [
     {
@@ -65,6 +65,14 @@
       "stock": 7,
       "stock_minimo": 5,
       "imagen": "/Imagenes/teclado1.jpeg",
+      "proveedor_id": null
+    },
+    {
+      "nombre": "Cartuchera gran capacidad",
+      "precio": 20.1,
+      "stock": 23,
+      "stock_minimo": 11,
+      "imagen": "https://http2.mlstatic.com/D_NQ_NP_625763-MLA99481320530_112025-O.webp",
       "proveedor_id": null
     }
   ]

@@ -187,8 +187,13 @@ input[type="file"]::file-selector-button:hover { background: var(--cosmos); colo
 .cabecera-auth small:last-child { text-align: right; }
 .contenedor { width: min(1280px, 100% - 3rem); margin-inline: auto; }
 .logo {
+  display: inline-flex; align-items: center; justify-content: center;
   font-family: var(--f-titulo); font-weight: 600; font-size: 1.55rem;
   letter-spacing: .24em; text-transform: uppercase; color: var(--cosmos); white-space: nowrap; text-decoration: none;
+}
+.logo img {
+  width: 148px; height: 58px; object-fit: cover; object-position: center 51%;
+  filter: brightness(1.07) contrast(1.05); mix-blend-mode: multiply;
 }
 .logo:hover { text-decoration: none; }
 .cabecera-auth small { color: var(--texto-2); font-size: .64rem; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; }
@@ -321,8 +326,16 @@ main.auth-split.ancha { grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr
   grid-row: 1 / -1; background: var(--cosmos); color: #D7CBBA; display: flex; flex-direction: column;
   padding: 1.8rem 1.1rem 1.4rem; position: sticky; top: 0; height: 100vh; border-right: 1px solid #18120E;
 }
-.lateral .logo { padding: .35rem .75rem 1.8rem; display: block; color: var(--blanco); font-size: 1.65rem; letter-spacing: .22em; }
-.lateral .logo::after { content: ""; display: block; width: 32px; height: 1px; margin-top: .85rem; background: var(--marble); }
+.lateral .logo {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  margin: .2rem .5rem 1.85rem; padding: .35rem .65rem; border-radius: var(--radio);
+  background: #EFE9E0; border: 1px solid rgba(250, 246, 239, .18);
+}
+.lateral .logo img {
+  width: 100%; max-width: 160px; height: 56px; object-fit: cover; object-position: center 51%;
+  filter: none; mix-blend-mode: normal;
+}
+.lateral .logo::after { content: ""; position: absolute; left: 0; bottom: -.95rem; width: 32px; height: 1px; background: var(--marble); }
 .lateral .rotulo-menu { font-size: .58rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: #9C8E7E; padding: 0 .75rem; margin: 0 0 .75rem; }
 .menu-lateral { display: flex; flex-direction: column; gap: .25rem; }
 .menu-lateral button {
