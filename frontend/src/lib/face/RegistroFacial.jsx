@@ -55,7 +55,7 @@ export function RegistroFacial({ onCompleto, enviando = false }) {
       const video = videoRef.current;
       const dets = await rostro.detectar(video);
       const q = rostro.evaluarCalidad(dets, video);
-      rostro.dibujarEscaneo(lienzoRef.current, video, dets.length === 1 ? dets[0] : null, q.ok ? "#D7BA92" : "#B44C3E");
+      rostro.dibujarEscaneo(lienzoRef.current, video, dets.length === 1 ? dets[0] : null, q.ok ? "#7C9CFF" : "#F26D6D");
       setChip({ texto: dets.length === 1 ? `Calidad ${q.puntaje}%` : q.motivos[0], error: !q.ok });
       setTimeout(() => { rostro.limpiarEscaneo(lienzoRef.current); setChip(null); }, 1600);
       if (!q.ok) return setEstado({ texto: `Repite la foto: ${q.motivos.join(". ")}.`, tipo: "error" });
@@ -72,7 +72,7 @@ export function RegistroFacial({ onCompleto, enviando = false }) {
       setEstado({ texto: `Foto ${paso + 1} aceptada · calidad ${q.puntaje}%`, tipo: "ok" });
       if (nuevas.length === PASOS.length) {
         detener();
-        setEstado({ texto: "Rostro capturado con 5 fotos ✓", tipo: "ok" });
+        setEstado({ texto: "Rostro capturado con 5 fotos", tipo: "ok" });
         onCompleto({ muestras: nuevas, foto: nuevaFoto });
       }
     } catch {

@@ -1,10 +1,10 @@
 import { porcentaje } from "../../shared/utils/formato.js";
 
 /** Métricas de una verificación: similitud vs umbral, calidad, tiempo y por fotograma. */
-export function ResultadoVerificacion({ r }) {
+export function ResultadoVerificacion({ r, titulo }) {
   return (
     <div className={`resultado ${r.aprobado ? "resultado--ok" : "resultado--error"}`}>
-      <strong>{r.aprobado ? "Identidad verificada" : "No se pudo verificar tu identidad"}</strong>
+      <strong>{titulo ?? (r.aprobado ? "Identidad verificada" : "No se pudo verificar tu identidad")}</strong>
       <div className="resultado__barra" aria-hidden="true">
         <span style={{ width: `${r.similitud}%` }} />
         <i style={{ left: `${r.umbral}%` }} />

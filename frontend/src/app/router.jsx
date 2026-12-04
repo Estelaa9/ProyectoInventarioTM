@@ -5,11 +5,13 @@ import { LoginPage } from "../features/auth/pages/LoginPage.jsx";
 import { ProtectedRoute } from "../features/auth/components/ProtectedRoute.jsx";
 import { RequireModule } from "../features/auth/components/RequireModule.jsx";
 import { Mensaje } from "../shared/ui/Mensaje.jsx";
+import { ErrorPagina } from "../shared/ui/ErrorPagina.jsx";
 
 export const router = createBrowserRouter([
-  { path: "/login", element: <LoginPage /> },
+  { path: "/login", element: <LoginPage />, errorElement: <ErrorPagina /> },
   {
     element: <ProtectedRoute />,
+    errorElement: <ErrorPagina />,
     children: [
       {
         element: <AppLayout />,

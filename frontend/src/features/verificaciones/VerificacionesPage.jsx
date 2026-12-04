@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { ScanFace } from "lucide-react";
 import { http, query } from "../../shared/api/httpClient.js";
 import { useCarga } from "../../shared/hooks/useCarga.js";
 import { Encabezado } from "../../shared/ui/Encabezado.jsx";
+import { todasLasPaginas } from "../../shared/utils/exportar.js";
+import { Exportar } from "../../shared/ui/Exportar.jsx";
 import { Campo } from "../../shared/ui/Campo.jsx";
 import { Cargando } from "../../shared/ui/Cargando.jsx";
 import { Insignia } from "../../shared/ui/Insignia.jsx";
@@ -15,6 +18,19 @@ const api = {
   metricas: (dias) => http.get(`/verificaciones/metricas?dias=${dias}`),
 };
 
+const COLUMNAS_VERIFICACIONES = [
+  { titulo: "Fecha", valor: (v) => v.creadoEn, tipo: "fecha" },
+  { titulo: "Usuario", valor: (v) => nombreCompleto(v.usuario) },
+  { titulo: "Correo", valor: (v) => v.usuario.email },
+  { titulo: "Tipo", valor: (v) => (v.tipo === "LOGIN" ? "Inicio de sesión" : "Acción sensible") },
+  { titulo: "Acción", valor: (v) => v.accion },
+  { titulo: "Resultado", valor: (v) => (v.aprobado ? "Aprobado" : "Rechazado") },
+  { titulo: "Similitud", valor: (v) => v.similitud, tipo: "porcentaje" },
+  { titulo: "Umbral", valor: (v) => v.umbral, tipo: "porcentaje" },
+  { titulo: "Calidad", valor: (v) => v.calidad, tipo: "porcentaje" },
+  { titulo: "Tiempo (s)", valor: (v) => (v.tiempoMs != null ? Number((v.tiempoMs / 1000).toFixed(1)) : null), tipo: "numero" },
+];
+
 export default function VerificacionesPage() {
   const [dias, setDias] = useState(30);
   const [filtros, setFiltros] = useState({ tipo: "", aprobado: "", pagina: 1 });
@@ -25,7 +41,7 @@ export default function VerificacionesPage() {
 
   return (
     <>
-      <Encabezado titulo="Verificaciones faciales" descripcion="Desempeño del reconocimiento facial y registro de cada intento."
+      <Encabezado icono={ScanFace} titulo="Verificaciones faciales" descripcion="Desempeño del reconocimiento facial y registro de cada intento."
         acciones={(
           <Campo etiqueta="Periodo" tipo="select" value={dias} onChange={(e) => setDias(Number(e.target.value))}>
             <option value={7}>7 días</option><option value={30}>30 días</option><option value={90}>90 días</option>
@@ -60,6 +76,10 @@ export default function VerificacionesPage() {
           <Campo etiqueta="Resultado" tipo="select" value={filtros.aprobado} onChange={filtrar("aprobado")}>
             <option value="">Todos</option><option value="true">Aprobados</option><option value="false">Rechazados</option>
           </Campo>
+          <div className="barra-filtros__acciones">
+            <Exportar titulo="Verificaciones faciales" archivo="verificaciones" columnas={COLUMNAS_VERIFICACIONES}
+              obtenerFilas={() => todasLasPaginas(api.listar, { tipo: filtros.tipo, aprobado: filtros.aprobado })} />
+          </div>
         </div>
         {lista.cargando && <Cargando />}
         {lista.datos && (lista.datos.items.length === 0 ? <Vacio>Aún no hay verificaciones.</Vacio> : (

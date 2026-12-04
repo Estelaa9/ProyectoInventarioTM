@@ -2,8 +2,9 @@ import { ForbiddenError, UnauthorizedError, ConflictError } from "../../../share
 import { SEGURIDAD } from "../../../shared/domain/seguridad.js";
 
 /**
- * Login por etapas:
- *   credenciales → (registrar-rostro | verificar-rostro) → [cambiar-password] → completo
+ * Dos formas de ingresar:
+ *   - correo + contraseña → [registrar-rostro si no tiene] → [cambiar-password] → completo
+ *   - solo el rostro (identificación 1:N) → [cambiar-password] → completo
  * Cada método devuelve la siguiente etapa; el controlador decide las cookies.
  */
 export class LoginService {
@@ -24,21 +25,17 @@ export class LoginService {
       throw new UnauthorizedError("Correo o contraseña incorrectos.");
     }
     if (!u.activo || !u.rol.activo) throw new ForbiddenError("Tu cuenta está desactivada. Contacta al administrador.");
-    return { usuarioId: u.id, etapa: u.rostro ? "verificar-rostro" : "registrar-rostro" };
+    return { usuarioId: u.id, etapa: u.rostro ? this.#etapaFinal(u) : "registrar-rostro" };
   }
 
-  async verificarRostro(usuarioId, { fotogramas, calidad, tiempoMs }) {
-    const u = await this.usuarios.buscarPorId(usuarioId);
+  /** Ingreso solo con el rostro: identifica a la persona entre los rostros registrados. */
+  async ingresarConRostro(captura) {
+    const r = await this.verificador.identificar(captura);
+    if (!r.aprobado) return r;
+    const u = await this.usuarios.buscarPorId(r.usuarioId);
     this.#asegurarNoBloqueado(u);
-    const resultado = await this.verificador.verificar({
-      usuarioId, fotogramas, calidad, tiempoMs, tipo: "LOGIN", intento: u.intentosFallidos + 1,
-    });
-    if (resultado.aprobado) {
-      await this.usuarios.reiniciarIntentos(usuarioId);
-      return { ...resultado, etapa: this.#etapaFinal(u) };
-    }
-    const { bloqueado, restantes } = await this.usuarios.registrarFallo(usuarioId, SEGURIDAD);
-    return { ...resultado, bloqueado, intentosRestantes: restantes, bloqueoMinutos: SEGURIDAD.bloqueoMinutos, etapa: bloqueado ? null : "verificar-rostro" };
+    await this.usuarios.reiniciarIntentos(u.id);
+    return { ...r, nombres: u.nombres, etapa: this.#etapaFinal(u) };
   }
 
   async registrarRostro(usuarioId, { muestras, foto }) {

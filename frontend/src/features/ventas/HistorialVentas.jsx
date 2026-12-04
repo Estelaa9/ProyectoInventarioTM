@@ -4,11 +4,22 @@ import { VentaDetalleModal } from "./VentaDetalleModal.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useCarga } from "../../shared/hooks/useCarga.js";
 import { Campo } from "../../shared/ui/Campo.jsx";
+import { todasLasPaginas } from "../../shared/utils/exportar.js";
+import { Exportar } from "../../shared/ui/Exportar.jsx";
 import { Cargando } from "../../shared/ui/Cargando.jsx";
 import { Insignia } from "../../shared/ui/Insignia.jsx";
 import { Paginacion } from "../../shared/ui/Paginacion.jsx";
 import { Vacio } from "../../shared/ui/Vacio.jsx";
 import { formatoFechaHora, moneda, nombreCompleto } from "../../shared/utils/formato.js";
+
+const COLUMNAS_VENTAS = [
+  { titulo: "N.°", valor: (v) => v.id, tipo: "numero" },
+  { titulo: "Fecha", valor: (v) => v.creadoEn, tipo: "fecha" },
+  { titulo: "Vendedor", valor: (v) => nombreCompleto(v.vendedor) },
+  { titulo: "Ítems", valor: (v) => v._count.detalles, tipo: "numero" },
+  { titulo: "Total", valor: (v) => v.total, tipo: "moneda" },
+  { titulo: "Estado", valor: (v) => (v.estado === "ANULADA" ? "Anulada" : "Completada") },
+];
 
 export function HistorialVentas() {
   const { usuario } = useAuth();
@@ -23,6 +34,12 @@ export function HistorialVentas() {
         <Campo etiqueta="Estado" tipo="select" value={filtros.estado} onChange={(e) => setFiltros({ estado: e.target.value, pagina: 1 })}>
           <option value="">Todas</option><option value="COMPLETADA">Completadas</option><option value="ANULADA">Anuladas</option>
         </Campo>
+        <div className="barra-filtros__acciones">
+          <Exportar titulo={usuario.esAdmin ? "Historial de ventas" : "Mis ventas"} archivo="ventas"
+            columnas={usuario.esAdmin ? COLUMNAS_VENTAS : COLUMNAS_VENTAS.filter((c) => c.titulo !== "Vendedor")}
+            filtros={filtros.estado ? `estado ${filtros.estado.toLowerCase()}` : undefined}
+            obtenerFilas={() => todasLasPaginas(ventasApi.listar, { estado: filtros.estado })} />
+        </div>
       </div>
       {cargando && <Cargando />}
       {error && <p className="alerta alerta--error">{error}</p>}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Ban } from "lucide-react";
 import { ventasApi } from "./ventasApi.js";
 import { ACCIONES } from "../acciones/acciones.js";
 import { useEjecutarProtegido } from "../acciones/AccionSensibleContext.jsx";
@@ -57,7 +58,7 @@ export function VentaDetalleModal({ ventaId, puedeAnular, onCerrar, onAnulada })
           {puedeAnular && v.estado === "COMPLETADA" && (
             <form className="fila" onSubmit={anular}>
               <Campo etiqueta="Motivo de anulación" value={motivo} onChange={(e) => setMotivo(e.target.value)} required minLength={3} />
-              <Boton type="submit" variante="peligro" cargando={anulando}>Anular venta</Boton>
+              <Boton type="submit" variante="peligro" icono={Ban} cargando={anulando}>Anular venta</Boton>
             </form>
           )}
         </div>

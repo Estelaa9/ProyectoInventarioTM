@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check, Copy } from "lucide-react";
 import { Modal } from "../../shared/ui/Modal.jsx";
 import { Boton } from "../../shared/ui/Boton.jsx";
 
@@ -20,9 +21,9 @@ export function CredencialesModal({ credenciales, onCerrar }) {
           <div><dt>Correo</dt><dd>{credenciales.email}</dd></div>
           <div><dt>Contraseña temporal</dt><dd className="mono">{credenciales.password}</dd></div>
         </dl>
-        <p className="texto-2">En su primer ingreso deberá registrar su rostro y crear su propia contraseña.</p>
+        <p className="texto-2">En su próximo ingreso deberá escanear su rostro y crear su propia contraseña.</p>
         <div className="fila fila--fin">
-          <Boton variante="secundario" onClick={copiar}>{copiado ? "Copiado ✓" : "Copiar"}</Boton>
+          <Boton variante="secundario" icono={copiado ? Check : Copy} onClick={copiar}>{copiado ? "Copiado" : "Copiar"}</Boton>
           <Boton onClick={onCerrar}>Listo</Boton>
         </div>
       </div>

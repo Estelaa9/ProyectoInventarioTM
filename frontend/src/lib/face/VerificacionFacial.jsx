@@ -40,7 +40,7 @@ export function VerificacionFacial({ fotogramas = 5, onCaptura, textoBoton = "Ve
       const r = await rostro.capturarFotogramas(videoRef.current, {
         cantidad: fotogramas,
         alFotograma: (det, q, n) => {
-          rostro.dibujarEscaneo(lienzoRef.current, videoRef.current, det, q.ok ? "#D7BA92" : "#B44C3E");
+          rostro.dibujarEscaneo(lienzoRef.current, videoRef.current, det, q.ok ? "#7C9CFF" : "#F26D6D");
           setProgreso(n);
         },
       });

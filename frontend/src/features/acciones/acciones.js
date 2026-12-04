@@ -6,7 +6,6 @@ export const ACCIONES = Object.freeze({
   INVENTARIO_MERMA: "inventario:merma",
   INVENTARIO_AJUSTE: "inventario:ajuste",
   VENTA_ANULAR: "ventas:anular",
-  USUARIO_CREAR: "usuarios:crear",
   USUARIO_EDITAR: "usuarios:editar",
   USUARIO_RESTABLECER: "usuarios:restablecer",
   ROL_GUARDAR: "roles:guardar",

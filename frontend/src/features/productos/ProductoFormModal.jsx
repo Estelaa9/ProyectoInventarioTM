@@ -36,12 +36,12 @@ export function ProductoFormModal({ producto, opciones, onCerrar, onGuardado }) 
   return (
     <Modal abierto titulo={editando ? "Editar producto" : "Nuevo producto"} onCerrar={onCerrar} ancho={640}>
       <form className="pila" onSubmit={guardar}>
-        <div className="fila">
-          <Campo etiqueta="SKU" value={v.sku} onChange={f.cambiar("sku")} error={f.errorDe("sku")} required className="campo--corto" />
+        <div className="rejilla rejilla--sku">
+          <Campo etiqueta="SKU" value={v.sku} onChange={f.cambiar("sku")} error={f.errorDe("sku")} required />
           <Campo etiqueta="Nombre" value={v.nombre} onChange={f.cambiar("nombre")} error={f.errorDe("nombre")} required />
         </div>
         <Campo etiqueta="Descripción" tipo="textarea" rows={2} value={v.descripcion} onChange={f.cambiar("descripcion")} />
-        <div className="fila">
+        <div className="rejilla">
           <Campo etiqueta="Categoría" tipo="select" value={v.categoriaId} onChange={f.cambiar("categoriaId")}>
             <option value="">Sin categoría</option>
             {opciones?.categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
@@ -50,12 +50,10 @@ export function ProductoFormModal({ producto, opciones, onCerrar, onGuardado }) 
             <option value="">Sin proveedor</option>
             {opciones?.proveedores.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
           </Campo>
-        </div>
-        <div className="fila">
           {!editando && <Campo etiqueta="Precio de venta (S/)" type="number" step="0.01" min="0" value={v.precio} onChange={f.cambiar("precio")} error={f.errorDe("precio")} required />}
           <Campo etiqueta="Costo (S/)" type="number" step="0.01" min="0" value={v.costo} onChange={f.cambiar("costo")} error={f.errorDe("costo")} />
-          <Campo etiqueta="Stock mínimo" type="number" min="0" value={v.stockMinimo} onChange={f.cambiar("stockMinimo")} error={f.errorDe("stockMinimo")} />
           {!editando && <Campo etiqueta="Stock inicial" type="number" min="0" value={v.stockInicial} onChange={f.cambiar("stockInicial")} ayuda="Queda registrado en el kardex." />}
+          <Campo etiqueta="Stock mínimo" type="number" min="0" value={v.stockMinimo} onChange={f.cambiar("stockMinimo")} error={f.errorDe("stockMinimo")} ayuda="Avisa cuando el stock baja de aquí." />
         </div>
         <CampoImagen valor={v.imagen} onCambio={f.cambiar("imagen")} />
         {editando && <p className="texto-2">El precio se cambia con «Precio» (pide tu rostro) y el stock desde Inventario.</p>}

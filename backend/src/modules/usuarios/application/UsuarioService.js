@@ -33,17 +33,19 @@ export class UsuarioService {
     return aUsuarioPublico(await this.#guardar(() => this.usuarios.actualizar(id, datos)));
   }
 
-  async restablecerPassword(id) {
+  /**
+   * Restablece el acceso: contraseña temporal nueva + borra el rostro + desbloquea.
+   * En su próximo ingreso deberá registrar el rostro y crear su contraseña.
+   */
+  async restablecerAcceso(adminId, id) {
+    if (id === adminId) throw new ForbiddenError("Cambia tu propia contraseña desde Mi perfil.");
     const u = await this.#obtener(id);
     const password = this.passwords.generar();
-    await this.usuarios.actualizar(id, { passwordHash: await this.passwords.hash(password), debeCambiarPassword: true });
-    return { email: u.email, password };
-  }
-
-  /** Borra el rostro: en su próximo ingreso el usuario deberá registrarlo de nuevo. */
-  async restablecerRostro(id) {
-    await this.#obtener(id);
+    await this.usuarios.actualizar(id, {
+      passwordHash: await this.passwords.hash(password), debeCambiarPassword: true, intentosFallidos: 0, bloqueadoHasta: null,
+    });
     await this.rostros.eliminar(id);
+    return { email: u.email, password };
   }
 
   async desbloquear(id) {

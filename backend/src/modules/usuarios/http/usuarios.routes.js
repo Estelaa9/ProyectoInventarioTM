@@ -19,7 +19,8 @@ export const crearUsuariosRoutes = ({ usuarioService, rostroAccion }) => {
 
   router.get("/", async (_req, res) => res.json(await usuarioService.listar()));
 
-  router.post("/", validate(crear), rostroAccion(ACCIONES.USUARIO_CREAR), async (req, res) => {
+  // Crear cuenta no pide rostro: el admin solo recibe las credenciales para entregarlas.
+  router.post("/", validate(crear), async (req, res) => {
     res.status(201).json(await usuarioService.crear(req.datos.body));
   });
 
@@ -27,13 +28,8 @@ export const crearUsuariosRoutes = ({ usuarioService, rostroAccion }) => {
     res.json(await usuarioService.actualizar(req.usuario.id, req.datos.params.id, req.datos.body));
   });
 
-  router.post("/:id/restablecer-password", id, rostroAccion(ACCIONES.USUARIO_RESTABLECER), async (req, res) => {
-    res.json(await usuarioService.restablecerPassword(req.datos.params.id));
-  });
-
-  router.post("/:id/restablecer-rostro", id, rostroAccion(ACCIONES.USUARIO_RESTABLECER), async (req, res) => {
-    await usuarioService.restablecerRostro(req.datos.params.id);
-    res.status(204).end();
+  router.post("/:id/restablecer-acceso", id, rostroAccion(ACCIONES.USUARIO_RESTABLECER), async (req, res) => {
+    res.json(await usuarioService.restablecerAcceso(req.usuario.id, req.datos.params.id));
   });
 
   router.post("/:id/desbloquear", id, async (req, res) => {

@@ -1,4 +1,5 @@
 import { http } from "../../shared/api/httpClient.js";
+import { KeyRound, Save, UserRound } from "lucide-react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useFormulario } from "../../shared/hooks/useFormulario.js";
 import { Encabezado } from "../../shared/ui/Encabezado.jsx";
@@ -12,20 +13,22 @@ export default function PerfilPage() {
   const { usuario } = useAuth();
   return (
     <>
-      <Encabezado titulo="Mi perfil" descripcion="Tus datos personales y tu contraseña." />
+      <Encabezado icono={UserRound} titulo="Mi perfil" descripcion="Tus datos personales y tu contraseña." />
       <div className="columnas">
         <DatosPersonales usuario={usuario} />
         <div className="pila">
           <CambiarPassword />
-          <section className="panel">
-            <h2>Rostro registrado</h2>
-            <div className="usuario-celda">
-              {usuario.rostro?.fotoUrl && <img className="foto-registro" src={usuario.rostro.fotoUrl} alt="Foto de registro facial" />}
-              <p className="texto-2">
-                Registrado el {formatoFecha(usuario.rostro?.registradoEn)}. Es tu llave de acceso: solo el administrador puede restablecerlo.
-              </p>
-            </div>
-          </section>
+          {!usuario.esAdmin && (
+            <section className="panel">
+              <h2>Rostro registrado</h2>
+              <div className="usuario-celda">
+                {usuario.rostro?.fotoUrl && <img className="foto-registro" src={usuario.rostro.fotoUrl} alt="Foto de registro facial" />}
+                <p className="texto-2">
+                  Registrado el {formatoFecha(usuario.rostro?.registradoEn)}. Es tu llave de acceso: solo el administrador puede restablecerlo.
+                </p>
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </>
@@ -59,7 +62,7 @@ function DatosPersonales({ usuario }) {
     <section className="panel">
       <h2>Datos personales</h2>
       <form className="pila" onSubmit={guardar}>
-        <CampoImagen etiqueta="Foto de perfil" valor={v.foto} onCambio={f.cambiar("foto")} redonda />
+        <CampoImagen etiqueta="Foto de perfil" valor={v.foto} onCambio={f.cambiar("foto")} redonda recortar />
         <div className="fila">
           <Campo etiqueta="Nombres" value={v.nombres} onChange={f.cambiar("nombres")} error={f.errorDe("nombres")} required />
           <Campo etiqueta="Apellidos" value={v.apellidos} onChange={f.cambiar("apellidos")} error={f.errorDe("apellidos")} required />
@@ -72,7 +75,7 @@ function DatosPersonales({ usuario }) {
         <Campo etiqueta="Teléfono" value={v.telefono} onChange={f.cambiar("telefono")} error={f.errorDe("telefono")} />
         <p className="texto-2">Rol: <strong>{usuario.rol.nombre}</strong> (lo asigna el administrador).</p>
         {f.errorGeneral && <p className="alerta alerta--error">{f.errorGeneral}</p>}
-        <div><Boton type="submit" cargando={f.enviando}>Guardar cambios</Boton></div>
+        <div><Boton type="submit" icono={Save} cargando={f.enviando}>Guardar cambios</Boton></div>
       </form>
     </section>
   );
@@ -102,7 +105,7 @@ function CambiarPassword() {
           ayuda="Mínimo 8 caracteres, con letras y números." autoComplete="new-password" required />
         <Campo etiqueta="Confirmar nueva contraseña" type="password" value={v.confirmar} onChange={f.cambiar("confirmar")} autoComplete="new-password" required />
         {f.errorGeneral && <p className="alerta alerta--error">{f.errorGeneral}</p>}
-        <div><Boton type="submit" cargando={f.enviando}>Cambiar contraseña</Boton></div>
+        <div><Boton type="submit" icono={KeyRound} cargando={f.enviando}>Cambiar contraseña</Boton></div>
       </form>
     </section>
   );

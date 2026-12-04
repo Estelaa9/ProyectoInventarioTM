@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { Ban, CircleCheck, Plus } from "lucide-react";
 import { categoriasApi } from "./categoriasApi.js";
 import { useCarga } from "../../shared/hooks/useCarga.js";
-import { Boton } from "../../shared/ui/Boton.jsx";
+import { Accion, Boton } from "../../shared/ui/Boton.jsx";
 import { Campo } from "../../shared/ui/Campo.jsx";
 import { Cargando } from "../../shared/ui/Cargando.jsx";
 import { Insignia } from "../../shared/ui/Insignia.jsx";
@@ -40,7 +41,7 @@ export function CategoriasPanel() {
     <section className="panel">
       <form className="fila" onSubmit={crear}>
         <Campo etiqueta="Nueva categoría" value={nombre} onChange={(e) => setNombre(e.target.value)} error={errorForm} required />
-        <Boton type="submit">Agregar</Boton>
+        <Boton type="submit" icono={Plus}>Agregar</Boton>
       </form>
       {cargando && <Cargando />}
       {error && <p className="alerta alerta--error">{error}</p>}
@@ -54,7 +55,7 @@ export function CategoriasPanel() {
                   <td>{c.nombre}</td>
                   <td><Insignia tono={c.activo ? "exito" : "apagado"}>{c.activo ? "Activa" : "Inactiva"}</Insignia></td>
                   <td className="tabla__acciones">
-                    <button type="button" className="enlace" onClick={() => alternar(c)}>{c.activo ? "Desactivar" : "Activar"}</button>
+                    <Accion icono={c.activo ? Ban : CircleCheck} tono={c.activo ? "peligro" : "normal"} onClick={() => alternar(c)}>{c.activo ? "Desactivar" : "Activar"}</Accion>
                   </td>
                 </tr>
               ))}

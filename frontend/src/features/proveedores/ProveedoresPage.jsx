@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Ban, CircleCheck, Pencil, Plus, Truck } from "lucide-react";
 import { proveedoresApi } from "./proveedoresApi.js";
 import { ACCIONES } from "../acciones/acciones.js";
 import { useEjecutarProtegido } from "../acciones/AccionSensibleContext.jsx";
@@ -6,13 +7,24 @@ import { useCarga } from "../../shared/hooks/useCarga.js";
 import { useDebounce } from "../../shared/hooks/useDebounce.js";
 import { useFormulario } from "../../shared/hooks/useFormulario.js";
 import { Encabezado } from "../../shared/ui/Encabezado.jsx";
-import { Boton } from "../../shared/ui/Boton.jsx";
+import { Exportar } from "../../shared/ui/Exportar.jsx";
+import { Accion, Boton } from "../../shared/ui/Boton.jsx";
 import { Campo } from "../../shared/ui/Campo.jsx";
 import { Cargando } from "../../shared/ui/Cargando.jsx";
 import { Insignia } from "../../shared/ui/Insignia.jsx";
 import { Modal } from "../../shared/ui/Modal.jsx";
 import { Vacio } from "../../shared/ui/Vacio.jsx";
 import { useToast } from "../../shared/ui/Toasts.jsx";
+
+const COLUMNAS_PROVEEDORES = [
+  { titulo: "Proveedor", valor: (p) => p.nombre },
+  { titulo: "RUC", valor: (p) => p.ruc },
+  { titulo: "Teléfono", valor: (p) => p.telefono },
+  { titulo: "Correo", valor: (p) => p.email },
+  { titulo: "Dirección", valor: (p) => p.direccion },
+  { titulo: "Productos", valor: (p) => p._count.productos, tipo: "numero" },
+  { titulo: "Estado", valor: (p) => (p.activo ? "Activo" : "Inactivo") },
+];
 
 export default function ProveedoresPage() {
   const [buscar, setBuscar] = useState("");
@@ -33,13 +45,18 @@ export default function ProveedoresPage() {
 
   return (
     <>
-      <Encabezado titulo="Proveedores" descripcion="Empresas que abastecen la tienda." acciones={<Boton onClick={() => setEditando({})}>Nuevo proveedor</Boton>} />
+      <Encabezado icono={Truck} titulo="Proveedores" descripcion="Empresas que abastecen la tienda." />
       <section className="panel">
         <div className="barra-filtros">
           <Campo etiqueta="Buscar" placeholder="Nombre o RUC" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
           <Campo etiqueta="Estado" tipo="select" value={estado} onChange={(e) => setEstado(e.target.value)}>
             <option value="activos">Activos</option><option value="inactivos">Inactivos</option><option value="todos">Todos</option>
           </Campo>
+          <div className="barra-filtros__acciones">
+            <Exportar titulo="Proveedores" archivo="proveedores" columnas={COLUMNAS_PROVEEDORES} filtros={`estado ${estado}${termino ? `, "${termino}"` : ""}`}
+              obtenerFilas={() => proveedoresApi.listar({ buscar: termino, estado })} />
+            <Boton icono={Plus} onClick={() => setEditando({})}>Nuevo proveedor</Boton>
+          </div>
         </div>
         {cargando && <Cargando />}
         {error && <p className="alerta alerta--error">{error}</p>}
@@ -56,8 +73,8 @@ export default function ProveedoresPage() {
                     <td className="num">{p._count.productos}</td>
                     <td><Insignia tono={p.activo ? "exito" : "apagado"}>{p.activo ? "Activo" : "Inactivo"}</Insignia></td>
                     <td className="tabla__acciones">
-                      <button type="button" className="enlace" onClick={() => setEditando(p)}>Editar</button>
-                      <button type="button" className="enlace" onClick={() => alternar(p)}>{p.activo ? "Desactivar" : "Activar"}</button>
+                      <Accion icono={Pencil} onClick={() => setEditando(p)}>Editar</Accion>
+                      <Accion icono={p.activo ? Ban : CircleCheck} tono={p.activo ? "peligro" : "normal"} onClick={() => alternar(p)}>{p.activo ? "Desactivar" : "Activar"}</Accion>
                     </td>
                   </tr>
                 ))}

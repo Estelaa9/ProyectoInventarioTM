@@ -11,9 +11,11 @@ Sistema de inventario y ventas en el que **cada acceso y cada acción sensible s
 ## Cómo funciona el acceso
 
 1. **Primer uso:** si no hay usuarios, la página de login pide crear la cuenta de **Administrador** y registrar su rostro (5 capturas guiadas).
-2. **Alta de empleados:** el admin ingresa nombres, correo y rol. El sistema genera una **contraseña aleatoria** que se muestra una sola vez.
+2. **Alta de empleados:** el admin ingresa nombres, correo y rol (sin cámara). El sistema genera una **contraseña aleatoria** que se muestra una sola vez para entregarla al empleado. Si alguien la olvida, **Restablecer contraseña** genera una nueva y borra su rostro registrado para que lo vuelva a escanear.
 3. **Primer ingreso del empleado:** correo y contraseña → **registro facial obligatorio** → crear su propia contraseña.
-4. **Ingresos siguientes:** correo y contraseña → **verificación facial**. Tras 3 fallos, la cuenta se bloquea 5 minutos.
+4. **Ingresos siguientes**, de dos formas:
+   - **Solo con el rostro** ("Ingresar con mi rostro"): el sistema **identifica** a la persona comparando su rostro con todos los registrados (1:N) y entra si la mejor coincidencia supera el umbral.
+   - **Con correo y contraseña**: entra directo. Tras 3 contraseñas incorrectas, la cuenta se bloquea 5 minutos.
 5. **Acciones sensibles** (cambiar precios, mermas, ajustes, anular ventas, gestionar usuarios y roles, cambiar el umbral): se vuelve a pedir el rostro. El permiso dura 2 minutos y sirve para una sola acción.
 
 El navegador solo envía **vectores numéricos** (embeddings), nunca video. El servidor compara, decide con el umbral configurable (80 % por defecto) y guarda cada intento con sus métricas: similitud, calidad, tiempo y resultado por fotograma. Los embeddings se guardan **cifrados con AES-256-GCM**.
@@ -29,6 +31,13 @@ El acceso se define **por módulo**, y el administrador crea y edita roles desde
 | Vendedor | Dashboard, Ventas |
 
 Módulos: Dashboard · Productos (y categorías) · Inventario (kardex) · Proveedores · Ventas · Usuarios y roles · Verificaciones · Configuración. Todos los usuarios tienen además **Mi perfil**: datos, foto de perfil y contraseña.
+
+## Interfaz
+
+- **Login:** escena isométrica animada (SVG) a la izquierda y la tarjeta de acceso con forma de caja a la derecha. Es responsive.
+- **Indicador de carga global:** si una petición a la API tarda más de 250 ms, aparece una caja animada en el centro de la pantalla, en todos los módulos y acciones.
+- **Exportar a PDF y Excel** en Productos, Inventario (kardex), Ventas, Proveedores, Usuarios y Verificaciones. Se exportan todos los registros que cumplen los filtros activos, no solo la página visible (`jspdf` + `jspdf-autotable` y `exceljs`, cargados solo al exportar).
+- Iconos de [`lucide-react`](https://lucide.dev); logo y favicon propios (`shared/ui/Logo.jsx`, `public/favicon.svg`).
 
 ## Reglas de inventario
 

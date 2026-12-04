@@ -69,9 +69,9 @@ export const crearAuthRoutes = ({ loginService, verificacionAccionService, confi
     res.json({ etapa });
   });
 
-  router.post("/verificar-rostro", enEtapa("verificar-rostro"), validate(s.verificarRostro), async (req, res) => {
-    const resultado = await loginService.verificarRostro(req.usuarioId, req.datos.body);
-    avanzar(res, req.usuarioId, resultado.etapa);
+  router.post("/login-rostro", validate(s.verificarRostro), async (req, res) => {
+    const { usuarioId, ...resultado } = await loginService.ingresarConRostro(req.datos.body);
+    if (resultado.aprobado) avanzar(res, usuarioId, resultado.etapa);
     res.json(resultado);
   });
 

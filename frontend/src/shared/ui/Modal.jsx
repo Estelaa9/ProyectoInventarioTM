@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
 
 /** Ventana modal accesible basada en <dialog>. */
 export function Modal({ abierto, titulo, onCerrar, children, ancho = 520, pie }) {
@@ -16,7 +17,7 @@ export function Modal({ abierto, titulo, onCerrar, children, ancho = 520, pie })
         <>
           <header className="modal__cabecera">
             <h2>{titulo}</h2>
-            {onCerrar && <button type="button" className="modal__cerrar" onClick={onCerrar} aria-label="Cerrar">×</button>}
+            {onCerrar && <button type="button" className="modal__cerrar" onClick={onCerrar} aria-label="Cerrar"><X size={20} /></button>}
           </header>
           <div className="modal__cuerpo">{children}</div>
           {pie && <footer className="modal__pie">{pie}</footer>}

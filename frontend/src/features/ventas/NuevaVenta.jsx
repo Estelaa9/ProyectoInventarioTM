@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Package, Receipt, Trash2 } from "lucide-react";
 import { ventasApi } from "./ventasApi.js";
 import { useCarrito } from "./useCarrito.js";
 import { useCarga } from "../../shared/hooks/useCarga.js";
@@ -42,7 +43,7 @@ export function NuevaVenta({ onRegistrada }) {
           <div className="pos__productos">
             {productos.map((p) => (
               <button key={p.id} type="button" className="pos__producto" disabled={p.stock === 0} onClick={() => carrito.agregar(p)}>
-                <div className="pos__imagen">{p.imagenUrl && <img src={p.imagenUrl} alt="" />}</div>
+                <div className="pos__imagen">{p.imagenUrl ? <img src={p.imagenUrl} alt="" /> : <Package size={34} aria-hidden="true" />}</div>
                 <strong>{p.nombre}</strong>
                 <span>{moneda(p.precio)}</span>
                 <small className="texto-2">{p.stock === 0 ? "Agotado" : `Stock: ${p.stock}`}</small>
@@ -70,8 +71,8 @@ export function NuevaVenta({ onRegistrada }) {
           </ul>
         )}
         <div className="carrito__total"><span>Total</span><strong>{moneda(carrito.total)}</strong></div>
-        <Boton onClick={cobrar} disabled={!carrito.lineas.length} cargando={enviando}>Registrar venta</Boton>
-        {carrito.lineas.length > 0 && <button type="button" className="enlace" onClick={carrito.vaciar}>Vaciar carrito</button>}
+        <Boton icono={Receipt} onClick={cobrar} disabled={!carrito.lineas.length} cargando={enviando}>Registrar venta</Boton>
+        {carrito.lineas.length > 0 && <button type="button" className="enlace enlace--icono" onClick={carrito.vaciar}><Trash2 size={15} aria-hidden="true" />Vaciar carrito</button>}
       </aside>
     </div>
   );

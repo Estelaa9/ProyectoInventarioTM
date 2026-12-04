@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Save, Settings } from "lucide-react";
 import { conVerificacion, http } from "../../shared/api/httpClient.js";
 import { ACCIONES } from "../acciones/acciones.js";
 import { useEjecutarProtegido } from "../acciones/AccionSensibleContext.jsx";
@@ -34,7 +35,7 @@ export default function ConfiguracionPage() {
 
   return (
     <>
-      <Encabezado titulo="Configuración" descripcion="Parámetros del reconocimiento facial." />
+      <Encabezado icono={Settings} titulo="Configuración" descripcion="Parámetros del reconocimiento facial." />
       {cargando ? <Cargando /> : (
         <section className="panel">
           <h2>Umbral de similitud</h2>
@@ -47,7 +48,7 @@ export default function ConfiguracionPage() {
             Equivale a una distancia facial máxima de <strong>{distancia(umbral)}</strong> (face-api considera «misma persona» por debajo de 0,60).
             Recomendado: entre 75 % y 85 %.
           </p>
-          <div><Boton onClick={guardar} cargando={guardando} disabled={umbral === datos?.umbral}>Guardar</Boton></div>
+          <div><Boton icono={Save} onClick={guardar} cargando={guardando} disabled={umbral === datos?.umbral}>Guardar</Boton></div>
         </section>
       )}
     </>

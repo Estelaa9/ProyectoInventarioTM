@@ -1,13 +1,14 @@
 import { http } from "../../shared/api/httpClient.js";
 
 export const authApi = {
-  sesion: () => http.get("/auth/sesion"),
-  registroInicial: (datos) => http.post("/auth/registro-inicial", datos),
-  login: (email, password) => http.post("/auth/login", { email, password }),
-  registrarRostro: (datos) => http.post("/auth/registrar-rostro", datos),
-  verificarRostro: (captura) => http.post("/auth/verificar-rostro", captura),
-  cambiarPassword: (nueva) => http.post("/auth/cambiar-password", { nueva }),
+  // La sesión inicial ya muestra su propia pantalla de carga.
+  sesion: () => http.get("/auth/sesion", { silenciosa: true }),
+  registroInicial: (datos) => http.post("/auth/registro-inicial", datos, { textoCarga: "Creando cuenta" }),
+  login: (email, password) => http.post("/auth/login", { email, password }, { textoCarga: "Ingresando" }),
+  registrarRostro: (datos) => http.post("/auth/registrar-rostro", datos, { textoCarga: "Guardando tu rostro" }),
+  loginRostro: (captura) => http.post("/auth/login-rostro", captura, { textoCarga: "Reconociendo" }),
+  cambiarPassword: (nueva) => http.post("/auth/cambiar-password", { nueva }, { textoCarga: "Guardando" }),
   cancelar: () => http.post("/auth/cancelar"),
-  logout: () => http.post("/auth/logout"),
-  verificarAccion: (accion, captura) => http.post("/auth/verificar-accion", { accion, ...captura }),
+  logout: () => http.post("/auth/logout", undefined, { textoCarga: "Cerrando sesión" }),
+  verificarAccion: (accion, captura) => http.post("/auth/verificar-accion", { accion, ...captura }, { textoCarga: "Verificando" }),
 };

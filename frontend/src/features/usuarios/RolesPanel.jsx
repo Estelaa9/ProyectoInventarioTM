@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { rolesApi } from "./usuariosApi.js";
 import { ACCIONES } from "../acciones/acciones.js";
 import { useEjecutarProtegido } from "../acciones/AccionSensibleContext.jsx";
 import { useFormulario } from "../../shared/hooks/useFormulario.js";
 import { Modal } from "../../shared/ui/Modal.jsx";
-import { Boton } from "../../shared/ui/Boton.jsx";
+import { Accion, Boton } from "../../shared/ui/Boton.jsx";
 import { Campo } from "../../shared/ui/Campo.jsx";
 import { Insignia } from "../../shared/ui/Insignia.jsx";
 import { useToast } from "../../shared/ui/Toasts.jsx";
@@ -25,13 +26,13 @@ export function RolesPanel({ roles, modulos, onCambio }) {
     <section className="pila">
       <div className="barra-filtros">
         <p className="texto-2">Cada rol define a qué módulos accede. Los cambios se aplican al instante.</p>
-        <Boton onClick={() => setEditando({ modulos: ["dashboard"] })}>Nuevo rol</Boton>
+        <Boton icono={Plus} onClick={() => setEditando({ modulos: ["dashboard"] })}>Nuevo rol</Boton>
       </div>
       <div className="tarjetas tarjetas--anchas">
         {roles.map((r) => (
           <article key={r.id} className="tarjeta rol">
             <header>
-              <h3>{r.nombre}</h3>
+              <h3 className="rol__nombre"><ShieldCheck size={18} aria-hidden="true" />{r.nombre}</h3>
               {r.esSistema ? <Insignia>Sistema</Insignia> : !r.activo && <Insignia tono="apagado">Inactivo</Insignia>}
             </header>
             {r.descripcion && <p className="texto-2">{r.descripcion}</p>}
@@ -39,8 +40,8 @@ export function RolesPanel({ roles, modulos, onCambio }) {
             <footer>
               <small className="texto-2">{r.usuarios} usuario(s)</small>
               <span>
-                <button type="button" className="enlace" onClick={() => setEditando(r)}>Editar</button>
-                {!r.esSistema && r.usuarios === 0 && <> · <button type="button" className="enlace" onClick={() => eliminar(r)}>Eliminar</button></>}
+                <Accion icono={Pencil} onClick={() => setEditando(r)}>Editar</Accion>
+                {!r.esSistema && r.usuarios === 0 && <Accion icono={Trash2} tono="peligro" onClick={() => eliminar(r)}>Eliminar</Accion>}
               </span>
             </footer>
           </article>

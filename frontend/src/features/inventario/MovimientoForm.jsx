@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Lock, PackageMinus, PackagePlus, Save, SlidersHorizontal } from "lucide-react";
 import { inventarioApi } from "./inventarioApi.js";
 import { BuscadorProducto } from "./BuscadorProducto.jsx";
 import { ACCIONES } from "../acciones/acciones.js";
@@ -10,9 +11,9 @@ import { Campo } from "../../shared/ui/Campo.jsx";
 import { useToast } from "../../shared/ui/Toasts.jsx";
 
 const TIPOS = [
-  { valor: "entrada", etiqueta: "Entrada (compra)" },
-  { valor: "merma", etiqueta: "Merma 🔒" },
-  { valor: "ajuste", etiqueta: "Ajuste por conteo 🔒" },
+  { valor: "entrada", etiqueta: "Entrada (compra)", icono: PackagePlus },
+  { valor: "merma", etiqueta: "Merma", icono: PackageMinus },
+  { valor: "ajuste", etiqueta: "Ajuste por conteo", icono: SlidersHorizontal },
 ];
 const vacio = { cantidad: "", stockContado: "", costoUnitario: "", nota: "" };
 
@@ -68,8 +69,11 @@ export function MovimientoForm({ onRegistrado }) {
         </div>
         <Campo etiqueta={tipo === "merma" ? "Motivo de la merma" : "Nota"} value={v.nota} onChange={f.cambiar("nota")} error={f.errorDe("nota")}
           required={tipo === "merma"} placeholder={tipo === "merma" ? "Ej.: producto dañado" : "Opcional"} />
+        {tipo !== "entrada" && (
+          <p className="nota-segura"><Lock size={15} aria-hidden="true" />Esta acción se confirma con tu rostro.</p>
+        )}
         {f.errorGeneral && <p className="alerta alerta--error">{f.errorGeneral}</p>}
-        <Boton type="submit" cargando={f.enviando}>Registrar</Boton>
+        <Boton type="submit" icono={Save} cargando={f.enviando}>Registrar</Boton>
       </form>
     </section>
   );

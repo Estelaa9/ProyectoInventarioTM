@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ShieldCheck, Users } from "lucide-react";
 import { rolesApi } from "./usuariosApi.js";
 import { UsuariosPanel } from "./UsuariosPanel.jsx";
 import { RolesPanel } from "./RolesPanel.jsx";
@@ -14,8 +15,8 @@ export default function UsuariosPage() {
 
   return (
     <>
-      <Encabezado titulo="Usuarios y roles" descripcion="Cuentas de empleados y permisos por módulo." />
-      <Pestanas valor={pestana} onCambio={setPestana} opciones={[{ valor: "usuarios", etiqueta: "Usuarios" }, { valor: "roles", etiqueta: "Roles" }]} />
+      <Encabezado icono={Users} titulo="Usuarios y roles" descripcion="Cuentas de empleados y permisos por módulo." />
+      <Pestanas valor={pestana} onCambio={setPestana} opciones={[{ valor: "usuarios", etiqueta: "Usuarios", icono: Users }, { valor: "roles", etiqueta: "Roles", icono: ShieldCheck }]} />
       {cargando && !datos && <Cargando />}
       {error && <p className="alerta alerta--error">{error}</p>}
       {datos && (pestana === "usuarios"

@@ -18,7 +18,34 @@ export const httpEventos = new EventTarget();
 /** Cabecera que exige el backend en acciones sensibles (permiso de verificación facial). */
 export const conVerificacion = (token) => ({ headers: { "X-Verificacion-Facial": token } });
 
-async function request(ruta, { method = "GET", body, headers } = {}) {
+/**
+ * Peticiones en curso, para el indicador de carga global (IndicadorCarga).
+ * Opciones por petición: `silenciosa` (no muestra el indicador) y `textoCarga` (ej. "Ingresando").
+ */
+export const cargaGlobal = (() => {
+  const pendientes = new Map();
+  let siguiente = 0;
+  const eventos = new EventTarget();
+  const avisar = () => eventos.dispatchEvent(new Event("cambio"));
+  return {
+    eventos,
+    iniciar(texto) { const id = ++siguiente; pendientes.set(id, texto); avisar(); return id; },
+    terminar(id) { pendientes.delete(id); avisar(); },
+    /** Texto de la petición más antigua en curso (ej. "Generando PDF" mientras trae sus datos), o null. */
+    estado: () => (pendientes.size ? pendientes.values().next().value : null),
+  };
+})();
+
+async function request(ruta, { method = "GET", body, headers, silenciosa = false, textoCarga = method === "GET" ? "Cargando" : "Procesando" } = {}) {
+  const carga = silenciosa ? null : cargaGlobal.iniciar(textoCarga);
+  try {
+    return await enviar(ruta, { method, body, headers });
+  } finally {
+    if (carga) cargaGlobal.terminar(carga);
+  }
+}
+
+async function enviar(ruta, { method, body, headers }) {
   let res;
   try {
     res = await fetch(`/api${ruta}`, {

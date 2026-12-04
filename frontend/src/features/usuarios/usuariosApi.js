@@ -2,10 +2,9 @@ import { conVerificacion, http } from "../../shared/api/httpClient.js";
 
 export const usuariosApi = {
   listar: () => http.get("/usuarios"),
-  crear: (datos, token) => http.post("/usuarios", datos, conVerificacion(token)),
+  crear: (datos) => http.post("/usuarios", datos),
   actualizar: (id, datos, token) => http.patch(`/usuarios/${id}`, datos, conVerificacion(token)),
-  restablecerPassword: (id, token) => http.post(`/usuarios/${id}/restablecer-password`, undefined, conVerificacion(token)),
-  restablecerRostro: (id, token) => http.post(`/usuarios/${id}/restablecer-rostro`, undefined, conVerificacion(token)),
+  restablecerAcceso: (id, token) => http.post(`/usuarios/${id}/restablecer-acceso`, undefined, conVerificacion(token)),
   desbloquear: (id) => http.post(`/usuarios/${id}/desbloquear`),
 };
 

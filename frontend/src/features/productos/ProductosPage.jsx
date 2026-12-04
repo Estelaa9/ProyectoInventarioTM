@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Ban, CircleCheck, Package, Pencil, Plus, Tag, Tags } from "lucide-react";
 import { productosApi } from "./productosApi.js";
 import { ProductoFormModal } from "./ProductoFormModal.jsx";
 import { PrecioModal } from "./PrecioModal.jsx";
@@ -8,8 +9,10 @@ import { useEjecutarProtegido } from "../acciones/AccionSensibleContext.jsx";
 import { useCarga } from "../../shared/hooks/useCarga.js";
 import { useDebounce } from "../../shared/hooks/useDebounce.js";
 import { Encabezado } from "../../shared/ui/Encabezado.jsx";
+import { todasLasPaginas } from "../../shared/utils/exportar.js";
+import { Exportar } from "../../shared/ui/Exportar.jsx";
 import { Pestanas } from "../../shared/ui/Pestanas.jsx";
-import { Boton } from "../../shared/ui/Boton.jsx";
+import { Accion, Boton } from "../../shared/ui/Boton.jsx";
 import { Campo } from "../../shared/ui/Campo.jsx";
 import { Cargando } from "../../shared/ui/Cargando.jsx";
 import { Insignia } from "../../shared/ui/Insignia.jsx";
@@ -22,12 +25,23 @@ export default function ProductosPage() {
   const [pestana, setPestana] = useState("productos");
   return (
     <>
-      <Encabezado titulo="Productos" descripcion="Catálogo, precios y categorías." />
-      <Pestanas valor={pestana} onCambio={setPestana} opciones={[{ valor: "productos", etiqueta: "Productos" }, { valor: "categorias", etiqueta: "Categorías" }]} />
+      <Encabezado icono={Package} titulo="Productos" descripcion="Catálogo, precios y categorías." />
+      <Pestanas valor={pestana} onCambio={setPestana} opciones={[{ valor: "productos", etiqueta: "Productos", icono: Package }, { valor: "categorias", etiqueta: "Categorías", icono: Tags }]} />
       {pestana === "productos" ? <Catalogo /> : <CategoriasPanel />}
     </>
   );
 }
+
+const COLUMNAS_PRODUCTOS = [
+  { titulo: "SKU", valor: (p) => p.sku },
+  { titulo: "Producto", valor: (p) => p.nombre },
+  { titulo: "Categoría", valor: (p) => p.categoria?.nombre },
+  { titulo: "Precio", valor: (p) => p.precio, tipo: "moneda" },
+  { titulo: "Costo", valor: (p) => p.costo, tipo: "moneda" },
+  { titulo: "Stock", valor: (p) => p.stock, tipo: "numero" },
+  { titulo: "Stock mínimo", valor: (p) => p.stockMinimo, tipo: "numero" },
+  { titulo: "Estado", valor: (p) => (p.activo ? "Activo" : "Inactivo") },
+];
 
 function Catalogo() {
   const [filtros, setFiltros] = useState({ buscar: "", categoriaId: "", estado: "activos", stockBajo: false, pagina: 1 });
@@ -73,7 +87,12 @@ function Catalogo() {
           <option value="activos">Activos</option><option value="inactivos">Inactivos</option><option value="todos">Todos</option>
         </Campo>
         <label className="casilla"><input type="checkbox" checked={filtros.stockBajo} onChange={filtrar("stockBajo")} /> Solo stock bajo</label>
-        <Boton onClick={() => setEditando({})}>Nuevo producto</Boton>
+        <div className="barra-filtros__acciones">
+          <Exportar titulo="Catálogo de productos" archivo="productos" columnas={COLUMNAS_PRODUCTOS}
+            filtros={`estado ${filtros.estado}${filtros.stockBajo ? ", solo stock bajo" : ""}${buscar ? `, "${buscar}"` : ""}`}
+            obtenerFilas={() => todasLasPaginas(productosApi.listar, { ...filtros, buscar, stockBajo: filtros.stockBajo || undefined })} />
+          <Boton icono={Plus} onClick={() => setEditando({})}>Nuevo producto</Boton>
+        </div>
       </div>
 
       {cargando && <Cargando />}
@@ -86,7 +105,7 @@ function Catalogo() {
               <tbody>
                 {datos.items.map((p) => (
                   <tr key={p.id}>
-                    <td><div className="miniatura">{p.imagenUrl ? <img src={p.imagenUrl} alt="" /> : null}</div></td>
+                    <td><div className="miniatura">{p.imagenUrl ? <img src={p.imagenUrl} alt="" /> : <Package size={20} aria-hidden="true" />}</div></td>
                     <td><strong>{p.nombre}</strong><br /><small className="texto-2">{p.sku}</small></td>
                     <td>{p.categoria?.nombre ?? "—"}</td>
                     <td className="num">{moneda(p.precio)}</td>
@@ -96,9 +115,9 @@ function Catalogo() {
                     </td>
                     <td><Insignia tono={p.activo ? "exito" : "apagado"}>{p.activo ? "Activo" : "Inactivo"}</Insignia></td>
                     <td className="tabla__acciones">
-                      <button type="button" className="enlace" onClick={() => setEditando(p)}>Editar</button>
-                      <button type="button" className="enlace" onClick={() => setPrecio(p)}>Precio</button>
-                      <button type="button" className="enlace" onClick={() => alternarEstado(p)}>{p.activo ? "Desactivar" : "Activar"}</button>
+                      <Accion icono={Pencil} onClick={() => setEditando(p)}>Editar</Accion>
+                      <Accion icono={Tag} onClick={() => setPrecio(p)}>Precio</Accion>
+                      <Accion icono={p.activo ? Ban : CircleCheck} tono={p.activo ? "peligro" : "normal"} onClick={() => alternarEstado(p)}>{p.activo ? "Desactivar" : "Activar"}</Accion>
                     </td>
                   </tr>
                 ))}

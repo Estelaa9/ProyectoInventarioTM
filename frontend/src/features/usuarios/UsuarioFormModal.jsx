@@ -21,12 +21,10 @@ export function UsuarioFormModal({ usuario, roles, esUnoMismo, onCerrar, onGuard
     f.enviar(async () => {
       const datos = { nombres: v.nombres, apellidos: v.apellidos, email: v.email, telefono: v.telefono };
       if (!esUnoMismo) Object.assign(datos, { rolId: Number(v.rolId), ...(editando && { activo: v.activo }) });
-      const [accion, descripcion] = editando
-        ? [ACCIONES.USUARIO_EDITAR, `Editar a ${usuario.nombres}`]
-        : [ACCIONES.USUARIO_CREAR, `Crear cuenta de ${v.nombres}`];
-      const r = await ejecutar(accion, descripcion, (token) => (editando
-        ? usuariosApi.actualizar(usuario.id, datos, token)
-        : usuariosApi.crear(datos, token)));
+      // Crear no requiere rostro (solo genera credenciales); editar a alguien sí.
+      const r = editando
+        ? await ejecutar(ACCIONES.USUARIO_EDITAR, `Editar a ${usuario.nombres}`, (token) => usuariosApi.actualizar(usuario.id, datos, token))
+        : await usuariosApi.crear(datos);
       if (r) onGuardado(r);
     });
   }

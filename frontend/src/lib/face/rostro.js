@@ -91,7 +91,7 @@ export function fotoDesdeVideo(video, lado = 480) {
 }
 
 /** Dibuja el «escaneo»: esquinas alrededor del rostro y malla de puntos faciales. */
-export function dibujarEscaneo(lienzo, video, det, color = "#D7BA92") {
+export function dibujarEscaneo(lienzo, video, det, color = "#7C9CFF") {
   const W = video.videoWidth, H = video.videoHeight;
   if (!W || !lienzo) return;
   if (lienzo.width !== W) { lienzo.width = W; lienzo.height = H; }
