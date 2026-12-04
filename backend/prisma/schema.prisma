@@ -1,0 +1,281 @@
+// Esquema de la base de datos (PostgreSQL en Neon).
+// Las tablas se crean con: npx prisma migrate dev
+// Restricciones CHECK (stock >= 0, etc.) se agregan en el SQL de la primera migración,
+// porque Prisma no las expresa en el esquema.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL_POOLED") // conexión con pooling (la usa la app)
+  directUrl = env("DATABASE_URL")        // conexión directa (la usan las migraciones)
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum TipoMovimiento {
+  ENTRADA
+  SALIDA
+  AJUSTE
+}
+
+enum MotivoMovimiento {
+  COMPRA            // entrada: mercadería de un proveedor
+  DEVOLUCION_VENTA  // entrada: venta anulada
+  VENTA             // salida: venta registrada
+  MERMA             // salida: producto dañado, vencido o perdido
+  CONTEO            // ajuste: diferencia con el conteo físico
+}
+
+enum EstadoVenta {
+  COMPLETADA
+  ANULADA
+}
+
+enum TipoVerificacion {
+  LOGIN
+  ACCION_SENSIBLE
+}
+
+// ============================================================================
+// Acceso: módulos, roles y usuarios
+// ============================================================================
+
+/// Secciones del sistema. Son fijas (las define el código), se cargan con el seed.
+model Modulo {
+  id          Int         @id @default(autoincrement())
+  clave       String      @unique // ej. "productos", "ventas"
+  nombre      String
+  descripcion String?
+  orden       Int         @default(0)
+  roles       RolModulo[]
+
+  @@map("modulos")
+}
+
+/// Roles configurables por el administrador.
+/// esSistema = true (Administrador): no se puede borrar ni quitarle módulos.
+model Rol {
+  id            Int         @id @default(autoincrement())
+  nombre        String      @unique
+  descripcion   String?
+  esSistema     Boolean     @default(false) @map("es_sistema")
+  activo        Boolean     @default(true)
+  creadoEn      DateTime    @default(now()) @map("creado_en")
+  actualizadoEn DateTime    @updatedAt @map("actualizado_en")
+  modulos       RolModulo[]
+  usuarios      Usuario[]
+
+  @@map("roles")
+}
+
+/// Qué módulos puede usar cada rol.
+model RolModulo {
+  rolId    Int    @map("rol_id")
+  moduloId Int    @map("modulo_id")
+  rol      Rol    @relation(fields: [rolId], references: [id], onDelete: Cascade)
+  modulo   Modulo @relation(fields: [moduloId], references: [id], onDelete: Cascade)
+
+  @@id([rolId, moduloId])
+  @@map("rol_modulos")
+}
+
+/// El login es con email + contraseña. Si el admin crea la cuenta, la contraseña
+/// es aleatoria y debeCambiarPassword obliga a cambiarla en el primer ingreso.
+model Usuario {
+  id                  Int       @id @default(autoincrement())
+  nombres             String
+  apellidos           String
+  email               String    @unique // siempre en minúsculas
+  telefono            String?
+  fotoPerfilUrl       String?   @map("foto_perfil_url") // editable por el propio usuario
+  passwordHash        String    @map("password_hash")
+  debeCambiarPassword Boolean   @default(false) @map("debe_cambiar_password")
+  rolId               Int       @map("rol_id")
+  rol              Rol       @relation(fields: [rolId], references: [id], onDelete: Restrict)
+  activo           Boolean   @default(true)
+  intentosFallidos Int       @default(0) @map("intentos_fallidos")
+  bloqueadoHasta   DateTime? @map("bloqueado_hasta")
+  creadoEn         DateTime  @default(now()) @map("creado_en")
+  actualizadoEn    DateTime  @updatedAt @map("actualizado_en")
+
+  rostro             Rostro?                @relation("RostroUsuario")
+  rostrosRegistrados Rostro[]               @relation("RostroRegistradoPor")
+  verificaciones     VerificacionFacial[]
+  movimientos        MovimientoInventario[]
+  ventas             Venta[]                @relation("VentaVendedor")
+  ventasAnuladas     Venta[]                @relation("VentaAnuladaPor")
+
+  @@map("usuarios")
+}
+
+/// Datos biométricos, separados de usuarios y cifrados (AES) antes de guardarse.
+/// Si un usuario no tiene fila aquí, se le exige registrar el rostro al iniciar sesión.
+model Rostro {
+  usuarioId          Int      @id @map("usuario_id")
+  usuario            Usuario  @relation("RostroUsuario", fields: [usuarioId], references: [id], onDelete: Cascade)
+  embeddingsCifrados String   @map("embeddings_cifrados")
+  muestras           Int
+  fotoUrl            String?  @map("foto_url") // foto tomada al registrar (no editable)
+  registradoPorId    Int?     @map("registrado_por_id")
+  registradoPor      Usuario? @relation("RostroRegistradoPor", fields: [registradoPorId], references: [id], onDelete: SetNull)
+  registradoEn       DateTime @default(now()) @map("registrado_en")
+
+  @@map("rostros")
+}
+
+/// Cada intento de verificación facial con sus métricas (login o acción sensible).
+/// Una verificación aprobada de tipo ACCION_SENSIBLE autoriza una sola acción:
+/// al usarse se marca consumidaEn.
+model VerificacionFacial {
+  id           Int              @id @default(autoincrement())
+  usuarioId    Int              @map("usuario_id")
+  usuario      Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tipo         TipoVerificacion
+  accion       String?          // ej. "ventas:anular"; null en LOGIN
+  aprobado     Boolean
+  similitud    Float
+  umbral       Float
+  calidad      Float?
+  tiempoMs     Int?             @map("tiempo_ms")
+  intento      Int
+  fotogramas   Int
+  porFotograma Json?            @map("por_fotograma")
+  detalle      String?
+  consumidaEn  DateTime?        @map("consumida_en")
+  creadoEn     DateTime         @default(now()) @map("creado_en")
+
+  movimientos MovimientoInventario[]
+
+  @@index([usuarioId, creadoEn])
+  @@index([creadoEn])
+  @@map("verificaciones_faciales")
+}
+
+/// Ajustes generales (ej. umbral_similitud = "80").
+model Configuracion {
+  clave         String   @id
+  valor         String
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  @@map("configuracion")
+}
+
+// ============================================================================
+// Inventario
+// ============================================================================
+
+model Categoria {
+  id        Int        @id @default(autoincrement())
+  nombre    String     @unique
+  activo    Boolean    @default(true)
+  productos Producto[]
+
+  @@map("categorias")
+}
+
+model Proveedor {
+  id            Int        @id @default(autoincrement())
+  nombre        String
+  ruc           String?    @unique
+  telefono      String?
+  email         String?
+  direccion     String?
+  activo        Boolean    @default(true)
+  creadoEn      DateTime   @default(now()) @map("creado_en")
+  actualizadoEn DateTime   @updatedAt @map("actualizado_en")
+  productos     Producto[]
+
+  @@map("proveedores")
+}
+
+/// El stock NO se edita directamente: solo cambia mediante un MovimientoInventario
+/// guardado en la misma transacción.
+model Producto {
+  id            Int        @id @default(autoincrement())
+  sku           String     @unique
+  nombre        String
+  descripcion   String?
+  categoriaId   Int?       @map("categoria_id")
+  categoria     Categoria? @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
+  proveedorId   Int?       @map("proveedor_id")
+  proveedor     Proveedor? @relation(fields: [proveedorId], references: [id], onDelete: SetNull)
+  precio        Decimal    @db.Decimal(10, 2)
+  costo         Decimal    @default(0) @db.Decimal(10, 2)
+  stock         Int        @default(0)
+  stockMinimo   Int        @default(5) @map("stock_minimo")
+  imagenUrl     String?    @map("imagen_url")
+  activo        Boolean    @default(true)
+  creadoEn      DateTime   @default(now()) @map("creado_en")
+  actualizadoEn DateTime   @updatedAt @map("actualizado_en")
+
+  movimientos   MovimientoInventario[]
+  detallesVenta VentaDetalle[]
+
+  @@index([nombre])
+  @@map("productos")
+}
+
+/// Kardex. cantidad es la variación con signo (+ entra, - sale).
+model MovimientoInventario {
+  id             Int                 @id @default(autoincrement())
+  productoId     Int                 @map("producto_id")
+  producto       Producto            @relation(fields: [productoId], references: [id], onDelete: Restrict)
+  tipo           TipoMovimiento
+  motivo         MotivoMovimiento
+  cantidad       Int
+  stockAnterior  Int                 @map("stock_anterior")
+  stockNuevo     Int                 @map("stock_nuevo")
+  costoUnitario  Decimal?            @map("costo_unitario") @db.Decimal(10, 2)
+  usuarioId      Int                 @map("usuario_id")
+  usuario        Usuario             @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  verificacionId Int?                @map("verificacion_id")
+  verificacion   VerificacionFacial? @relation(fields: [verificacionId], references: [id], onDelete: SetNull)
+  ventaId        Int?                @map("venta_id")
+  venta          Venta?              @relation(fields: [ventaId], references: [id], onDelete: Restrict)
+  nota           String?
+  creadoEn       DateTime            @default(now()) @map("creado_en")
+
+  @@index([productoId, creadoEn])
+  @@index([creadoEn])
+  @@map("movimientos_inventario")
+}
+
+/// Una venta no se borra: se anula (y su stock vuelve con movimientos DEVOLUCION_VENTA).
+model Venta {
+  id              Int         @id @default(autoincrement())
+  vendedorId      Int         @map("vendedor_id")
+  vendedor        Usuario     @relation("VentaVendedor", fields: [vendedorId], references: [id], onDelete: Restrict)
+  total           Decimal     @db.Decimal(10, 2)
+  estado          EstadoVenta @default(COMPLETADA)
+  anuladaPorId    Int?        @map("anulada_por_id")
+  anuladaPor      Usuario?    @relation("VentaAnuladaPor", fields: [anuladaPorId], references: [id], onDelete: Restrict)
+  anuladaEn       DateTime?   @map("anulada_en")
+  motivoAnulacion String?     @map("motivo_anulacion")
+  creadoEn        DateTime    @default(now()) @map("creado_en")
+
+  detalles    VentaDetalle[]
+  movimientos MovimientoInventario[]
+
+  @@index([vendedorId, creadoEn])
+  @@index([creadoEn])
+  @@map("ventas")
+}
+
+/// precioUnitario se copia del producto al momento de vender.
+model VentaDetalle {
+  id             Int      @id @default(autoincrement())
+  ventaId        Int      @map("venta_id")
+  venta          Venta    @relation(fields: [ventaId], references: [id], onDelete: Cascade)
+  productoId     Int      @map("producto_id")
+  producto       Producto @relation(fields: [productoId], references: [id], onDelete: Restrict)
+  cantidad       Int
+  precioUnitario Decimal  @map("precio_unitario") @db.Decimal(10, 2)
+  subtotal       Decimal  @db.Decimal(10, 2)
+
+  @@map("venta_detalle")
+}

@@ -1,5 +1,7 @@
 .idea/
-__pycache__/
-.venv/
-datos/
-web/uploads/
+node_modules/
+.env
+.env.local
+.vercel/
+dist/
+uploads/

@@ -1,0 +1,104 @@
+# Inventario TM: inventario con identificación facial
+
+Sistema de inventario y ventas en el que **cada acceso y cada acción sensible se confirma con el rostro** de la persona (reconocimiento facial con IA en el navegador).
+
+- **Frontend:** React 19 + Vite + React Router (`frontend/`)
+- **Backend:** Node.js + Express 5 + Prisma (`backend/`)
+- **Base de datos:** PostgreSQL en [Neon](https://neon.com)
+- **IA:** [`@vladmandic/face-api`](https://github.com/vladmandic/face-api): detección, 68 puntos faciales y embeddings de 128 valores
+- **Despliegue:** Vercel (dos proyectos: backend y frontend)
+
+## Cómo funciona el acceso
+
+1. **Primer uso:** si no hay usuarios, la página de login pide crear la cuenta de **Administrador** y registrar su rostro (5 capturas guiadas).
+2. **Alta de empleados:** el admin ingresa nombres, correo y rol. El sistema genera una **contraseña aleatoria** que se muestra una sola vez.
+3. **Primer ingreso del empleado:** correo y contraseña → **registro facial obligatorio** → crear su propia contraseña.
+4. **Ingresos siguientes:** correo y contraseña → **verificación facial**. Tras 3 fallos, la cuenta se bloquea 5 minutos.
+5. **Acciones sensibles** (cambiar precios, mermas, ajustes, anular ventas, gestionar usuarios y roles, cambiar el umbral): se vuelve a pedir el rostro. El permiso dura 2 minutos y sirve para una sola acción.
+
+El navegador solo envía **vectores numéricos** (embeddings), nunca video. El servidor compara, decide con el umbral configurable (80 % por defecto) y guarda cada intento con sus métricas: similitud, calidad, tiempo y resultado por fotograma. Los embeddings se guardan **cifrados con AES-256-GCM**.
+
+## Roles y módulos
+
+El acceso se define **por módulo**, y el administrador crea y edita roles desde el panel.
+
+| Rol inicial | Módulos |
+|---|---|
+| Administrador (de sistema, no editable) | Todos |
+| Almacenero | Dashboard, Productos, Inventario, Proveedores |
+| Vendedor | Dashboard, Ventas |
+
+Módulos: Dashboard · Productos (y categorías) · Inventario (kardex) · Proveedores · Ventas · Usuarios y roles · Verificaciones · Configuración. Todos los usuarios tienen además **Mi perfil**: datos, foto de perfil y contraseña.
+
+## Reglas de inventario
+
+- El **stock nunca se edita directamente**: solo cambia mediante movimientos del **kardex** (entrada, venta, devolución, merma, ajuste). El movimiento y el stock se guardan en la misma transacción.
+- La base de datos impide el stock negativo y los movimientos incoherentes (restricciones `CHECK`).
+- Productos, proveedores y ventas **no se borran**: se desactivan o se anulan, para conservar el historial.
+
+## Arquitectura
+
+```
+backend/src/
+├── config/env.js                 configuración validada al arrancar
+├── shared/
+│   ├── domain/                   reglas puras: biometría, seguridad, acciones, fechas
+│   ├── errors/                   errores tipados → HTTP
+│   ├── http/                     validación (zod), cookies, middlewares de sesión/módulo/rostro
+│   └── infrastructure/           Prisma, cifrado, contraseñas, almacenamiento de imágenes
+├── modules/<módulo>/
+│   ├── application/              casos de uso (no conocen Express ni Prisma)
+│   ├── infrastructure/           repositorios Prisma
+│   └── http/                     rutas + esquemas de validación
+├── container.js                  único lugar donde se conectan las dependencias
+└── app.js                        crea la app (local: server.js · Vercel: api/index.js)
+
+frontend/src/
+├── app/                          router y registro de módulos (modulos.js)
+├── features/<módulo>/            api.js · hooks · componentes · página
+├── lib/face/                     cámara, captura y escaneo facial
+└── shared/                       cliente HTTP, hooks y componentes de interfaz
+```
+
+Principios: cada capa depende de abstracciones inyectadas (repositorios, servicios), no de implementaciones. Agregar un módulo es crear su carpeta y registrarlo en `container.js` (backend) y en `modulos.js` (frontend).
+
+## Desarrollo local
+
+Requisitos: Node.js 20 o superior y una base de datos en Neon.
+
+```bash
+# Backend
+cd backend
+cp .env.example .env          # completa las credenciales de Neon y las claves
+npm install
+npm run db:deploy             # crea las tablas
+npm run db:seed               # módulos, roles y configuración
+npm run dev                   # http://localhost:3000
+
+# Frontend (otra terminal)
+cd frontend
+npm install
+npm run dev                   # http://localhost:5173
+```
+
+Después de crear la cuenta de administrador puedes cargar productos de ejemplo con `npm run db:demo` (en `backend/`).
+
+| Script (backend) | Qué hace |
+|---|---|
+| `npm run dev` | API con recarga automática |
+| `npm run db:deploy` | Aplica las migraciones pendientes |
+| `npm run db:seed` | Datos base (se puede repetir sin duplicar) |
+| `npm run db:demo` | Productos, categorías y proveedor de ejemplo |
+| `npm run db:studio` | Ver y editar los datos en el navegador |
+
+## Despliegue en Vercel
+
+Se usan **dos proyectos de Vercel** desde el mismo repositorio. El frontend redirige `/api/*` al backend, así que el navegador ve un solo dominio y las cookies de sesión funcionan sin CORS.
+
+1. **Backend**: Root Directory `backend`.
+   - Variables: `DATABASE_URL`, `DATABASE_URL_POOLED`, `JWT_SECRET`, `FACE_ENCRYPTION_KEY`.
+   - En *Storage* crea un **Blob store** y conéctalo al proyecto (agrega `BLOB_READ_WRITE_TOKEN`). Ahí se guardan las fotos de productos, perfiles y registro facial.
+2. **Frontend**: Root Directory `frontend` (framework Vite).
+   - En `frontend/vercel.json`, reemplaza `URL-DEL-BACKEND` por el dominio del backend.
+
+La cámara requiere **HTTPS**; Vercel lo da por defecto, así que el sistema funciona en el celular.
