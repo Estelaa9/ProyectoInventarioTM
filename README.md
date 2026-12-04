@@ -20,6 +20,12 @@ Sistema de inventario y ventas en el que **cada acceso y cada acción sensible s
    - **Con correo y contraseña**: entra directo. Tras 3 contraseñas incorrectas, la cuenta se bloquea 5 minutos.
 5. **Acciones sensibles** (cambiar precios, mermas, ajustes, anular ventas, gestionar usuarios y roles, cambiar el umbral): se vuelve a pedir el rostro. El permiso dura 2 minutos y sirve para una sola acción.
 
+**Sesiones:** el token de sesión (JWT en una cookie `httpOnly`) dura **8 horas** y lleva el id de una fila de la tabla `sesiones`. Solo es válido mientras esa sesión esté **activa** y no haya expirado:
+
+- Al iniciar sesión, las sesiones anteriores de la misma cuenta pasan a inactivas (`NUEVA_SESION`): cada cuenta tiene una sola sesión activa.
+- Al cerrar sesión, la sesión pasa a inactiva (`LOGOUT`): el token deja de servir aunque alguien lo haya copiado.
+- El middleware `authenticate` valida el token contra la base de datos en cada petición protegida. Además, el frontend llama a `GET /api/auth/validar` cada vez que se cambia de módulo; si la sesión ya no es válida, avisa el motivo y vuelve al login.
+
 El navegador solo envía **vectores numéricos** (embeddings), nunca video. El servidor compara, decide con el umbral configurable (80 % por defecto) y guarda cada intento con sus métricas: similitud, calidad, tiempo y resultado por fotograma. Los embeddings se guardan **cifrados con AES-256-GCM**.
 
 ## Roles y módulos

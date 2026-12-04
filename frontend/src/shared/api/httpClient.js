@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-/** Emite "no-autorizado" ante un 401; AuthContext lo escucha y cierra la sesión. */
+/** Emite "no-autorizado" (con el motivo en `detail`) ante un 401; AuthContext lo escucha y cierra la sesión. */
 export const httpEventos = new EventTarget();
 
 /** Cabecera que exige el backend en acciones sensibles (permiso de verificación facial). */
@@ -59,7 +59,7 @@ async function enviar(ruta, { method, body, headers }) {
   }
   const datos = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
-    if (res.status === 401 && !ruta.startsWith("/auth/")) httpEventos.dispatchEvent(new Event("no-autorizado"));
+    if (res.status === 401 && !ruta.startsWith("/auth/")) httpEventos.dispatchEvent(new CustomEvent("no-autorizado", { detail: datos?.error }));
     throw new ApiError(datos?.error ?? "Error inesperado.", res.status, datos?.detalles);
   }
   return datos;

@@ -4,6 +4,7 @@ import { LogOut, Menu, ScanFace, UserRound } from "lucide-react";
 import { MODULOS } from "../../app/modulos.js";
 import { NOMBRE_TIENDA } from "../../app/config.js";
 import { useAuth } from "../../features/auth/AuthContext.jsx";
+import { useValidarSesionAlNavegar } from "../../features/auth/useValidarSesionAlNavegar.js";
 import { AccionSensibleProvider } from "../../features/acciones/AccionSensibleContext.jsx";
 import { Avatar } from "../ui/Avatar.jsx";
 import { Cargando } from "../ui/Cargando.jsx";
@@ -27,6 +28,7 @@ export function AppLayout() {
   const [abiertaMovil, setAbiertaMovil] = useState(false);
 
   useEffect(() => setAbiertaMovil(false), [pathname]);
+  useValidarSesionAlNavegar(pathname);
 
   function alternarMenu() {
     if (esMovil()) return setAbiertaMovil((a) => !a);

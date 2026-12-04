@@ -12,6 +12,8 @@ import { crearRequireFaceVerification } from "./shared/http/middlewares/requireF
 
 import { JwtTokenService } from "./modules/auth/infrastructure/JwtTokenService.js";
 import { PrismaRostroRepository } from "./modules/auth/infrastructure/PrismaRostroRepository.js";
+import { PrismaSesionRepository } from "./modules/auth/infrastructure/PrismaSesionRepository.js";
+import { SesionService } from "./modules/auth/application/SesionService.js";
 import { VerificadorFacial } from "./modules/auth/application/VerificadorFacial.js";
 import { RegistroRostroService } from "./modules/auth/application/RegistroRostroService.js";
 import { LoginService } from "./modules/auth/application/LoginService.js";
@@ -65,6 +67,7 @@ export function crearContenedor() {
   const usuarioRepository = new PrismaUsuarioRepository({ prisma });
   const rolRepository = new PrismaRolRepository({ prisma });
   const rostroRepository = new PrismaRostroRepository({ prisma });
+  const sesionRepository = new PrismaSesionRepository({ prisma });
   const verificacionRepository = new PrismaVerificacionRepository({ prisma });
   const configuracionRepository = new PrismaConfiguracionRepository({ prisma });
   const categoriaRepository = new PrismaCategoriaRepository({ prisma });
@@ -76,6 +79,7 @@ export function crearContenedor() {
 
   // --- Casos de uso ---
   const configuracionService = new ConfiguracionService({ configuracionRepository });
+  const sesionService = new SesionService({ sesionRepository, tokenService, minutos: env.sesionMinutos });
   const verificadorFacial = new VerificadorFacial({ rostroRepository, verificacionRepository, configuracionService, faceCipher });
   const registroRostroService = new RegistroRostroService({ rostroRepository, faceCipher, imageStorage });
   const loginService = new LoginService({ usuarioRepository, rolRepository, passwordService, verificadorFacial, registroRostroService });
@@ -91,12 +95,12 @@ export function crearContenedor() {
   const dashboardService = new DashboardService({ dashboardRepository, verificacionRepository });
 
   // --- HTTP ---
-  const autenticar = crearAutenticacion({ tokenService, usuarioRepository });
+  const autenticar = crearAutenticacion({ sesionService, usuarioRepository });
   const rostroAccion = crearRequireFaceVerification({ tokenService, verificacionRepository });
 
   return {
     rutasPublicas: {
-      "/auth": crearAuthRoutes({ loginService, verificacionAccionService, configuracionService, usuarioRepository, tokenService, autenticar }),
+      "/auth": crearAuthRoutes({ loginService, verificacionAccionService, configuracionService, usuarioRepository, tokenService, sesionService, autenticar }),
     },
     autenticar,
     rutasProtegidas: {

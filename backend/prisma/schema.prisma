@@ -109,8 +109,32 @@ model Usuario {
   movimientos        MovimientoInventario[]
   ventas             Venta[]                @relation("VentaVendedor")
   ventasAnuladas     Venta[]                @relation("VentaAnuladaPor")
+  sesiones           Sesion[]
 
   @@map("usuarios")
+}
+
+enum MotivoCierreSesion {
+  LOGOUT       // el usuario cerró sesión
+  NUEVA_SESION // se inició otra sesión con la misma cuenta
+}
+
+/// Una fila por inicio de sesión. El token (JWT) lleva el id de su sesión y solo vale
+/// mientras esa sesión esté activa y no haya expirado. Cada cuenta tiene una sola sesión activa.
+model Sesion {
+  id           String              @id @default(uuid())
+  usuarioId    Int                 @map("usuario_id")
+  usuario      Usuario             @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  activa       Boolean             @default(true)
+  creadaEn     DateTime            @default(now()) @map("creada_en")
+  expiraEn     DateTime            @map("expira_en")
+  cerradaEn    DateTime?           @map("cerrada_en")
+  motivoCierre MotivoCierreSesion? @map("motivo_cierre")
+  ip           String?
+  agente       String? // navegador / dispositivo (User-Agent)
+
+  @@index([usuarioId, activa])
+  @@map("sesiones")
 }
 
 /// Datos biométricos, separados de usuarios y cifrados (AES) antes de guardarse.

@@ -308,7 +308,7 @@ svg { flex-shrink: 0; }
 
 /* ---------- Escáner de productos (Teachable Machine) ---------- */
 .escaner__guia { position: absolute; left: 50%; top: 50%; height: 88%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px dashed rgba(255, 255, 255, .55); border-radius: 14px; pointer-events: none; }
-.camara--trasera video { transform: none; }
+.camara.camara--trasera video { transform: none; } /* cámara trasera: sin espejo (la regla general .camara video la voltea) */
 .escaner__cambiar { position: absolute; top: .7rem; left: .7rem; display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .8rem; border: 0; border-radius: 99px; background: rgba(20, 29, 51, .78); color: #fff; font: inherit; font-size: .8rem; cursor: pointer; backdrop-filter: blur(4px); }
 .escaner__cambiar:hover:not(:disabled) { background: rgba(20, 29, 51, .92); }
 .escaner__cambiar:disabled { opacity: .6; cursor: wait; }
