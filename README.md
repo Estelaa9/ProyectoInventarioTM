@@ -2,6 +2,8 @@
 
 Sistema de inventario y ventas en el que **cada acceso y cada acción sensible se confirma con el rostro** de la persona (reconocimiento facial con IA en el navegador).
 
+**App publicada:** https://inventario-tm-nu.vercel.app (API: https://inventario-tm-api.vercel.app)
+
 - **Frontend:** React 19 + Vite + React Router (`frontend/`)
 - **Backend:** Node.js + Express 5 + Prisma (`backend/`)
 - **Base de datos:** PostgreSQL en [Neon](https://neon.com)
@@ -108,6 +110,6 @@ Se usan **dos proyectos de Vercel** desde el mismo repositorio. El frontend redi
    - Variables: `DATABASE_URL`, `DATABASE_URL_POOLED`, `JWT_SECRET`, `FACE_ENCRYPTION_KEY`.
    - En *Storage* crea un **Blob store** y conéctalo al proyecto (agrega `BLOB_READ_WRITE_TOKEN`). Ahí se guardan las fotos de productos, perfiles y registro facial.
 2. **Frontend**: Root Directory `frontend` (framework Vite).
-   - En `frontend/vercel.json`, reemplaza `URL-DEL-BACKEND` por el dominio del backend.
+   - `frontend/vercel.json` redirige `/api/*` a `https://inventario-tm-api.vercel.app`; si el backend cambia de dominio, actualízalo ahí.
 
 La cámara requiere **HTTPS**; Vercel lo da por defecto, así que el sistema funciona en el celular.
