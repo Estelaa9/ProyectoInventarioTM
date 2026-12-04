@@ -304,6 +304,20 @@ svg { flex-shrink: 0; }
 .carrito__cantidad button:hover { border-color: var(--primario); color: var(--primario); }
 .carrito__total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; padding-top: .3rem; }
 .carrito__total strong { font-family: var(--f-titulo); font-size: 1.6rem; color: var(--texto); }
+.pos__buscar { display: flex; gap: .75rem; align-items: flex-end; flex-wrap: wrap; }
+
+/* ---------- Escáner de productos (Teachable Machine) ---------- */
+.escaner__guia { position: absolute; left: 50%; top: 50%; height: 88%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px dashed rgba(255, 255, 255, .55); border-radius: 14px; pointer-events: none; }
+.camara--trasera video { transform: none; }
+.escaner__cambiar { position: absolute; top: .7rem; left: .7rem; display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .8rem; border: 0; border-radius: 99px; background: rgba(20, 29, 51, .78); color: #fff; font: inherit; font-size: .8rem; cursor: pointer; backdrop-filter: blur(4px); }
+.escaner__cambiar:hover:not(:disabled) { background: rgba(20, 29, 51, .92); }
+.escaner__cambiar:disabled { opacity: .6; cursor: wait; }
+.escaner__confianza { height: 8px; background: var(--superficie-2); border-radius: 99px; overflow: hidden; }
+.escaner__confianza > div { height: 100%; background: var(--borde-fuerte); transition: width .12s linear; }
+.escaner__confianza > div.ok { background: var(--exito); }
+.escaner__aviso { margin: 0; padding: .55rem .8rem; border-radius: var(--radio-chico); font-size: .9rem; }
+.escaner__aviso--ok { background: var(--exito-suave); color: var(--exito); }
+.escaner__aviso--error { background: var(--error-suave); color: var(--error); }
 
 /* ---------- Gráfico de barras ---------- */
 .barras { display: grid; gap: .8rem; }

@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Package, Receipt, Trash2 } from "lucide-react";
+import { Package, Receipt, ScanLine, Trash2 } from "lucide-react";
 import { ventasApi } from "./ventasApi.js";
 import { useCarrito } from "./useCarrito.js";
+import { EscanerProducto } from "./escaner/EscanerProducto.jsx";
 import { useCarga } from "../../shared/hooks/useCarga.js";
 import { useDebounce } from "../../shared/hooks/useDebounce.js";
 import { Boton } from "../../shared/ui/Boton.jsx";
@@ -17,6 +18,7 @@ export function NuevaVenta({ onRegistrada }) {
   const { datos: productos, cargando, recargar } = useCarga(() => ventasApi.catalogo(termino), [termino]);
   const carrito = useCarrito();
   const [enviando, setEnviando] = useState(false);
+  const [escaneando, setEscaneando] = useState(false);
   const toast = useToast();
 
   async function cobrar() {
@@ -37,7 +39,10 @@ export function NuevaVenta({ onRegistrada }) {
   return (
     <div className="pos">
       <section className="panel">
-        <Campo etiqueta="Buscar producto" placeholder="Nombre o SKU" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+        <div className="pos__buscar">
+          <Campo etiqueta="Buscar producto" placeholder="Nombre o SKU" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+          <Boton variante="secundario" icono={ScanLine} onClick={() => setEscaneando(true)}>Escanear producto</Boton>
+        </div>
         {cargando && <Cargando />}
         {productos && (productos.length === 0 ? <Vacio>No se encontraron productos.</Vacio> : (
           <div className="pos__productos">
@@ -74,6 +79,8 @@ export function NuevaVenta({ onRegistrada }) {
         <Boton icono={Receipt} onClick={cobrar} disabled={!carrito.lineas.length} cargando={enviando}>Registrar venta</Boton>
         {carrito.lineas.length > 0 && <button type="button" className="enlace enlace--icono" onClick={carrito.vaciar}><Trash2 size={15} aria-hidden="true" />Vaciar carrito</button>}
       </aside>
+
+      <EscanerProducto abierto={escaneando} onCerrar={() => setEscaneando(false)} onProducto={carrito.agregar} />
     </div>
   );
 }

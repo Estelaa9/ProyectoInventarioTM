@@ -41,6 +41,21 @@ Módulos: Dashboard · Productos (y categorías) · Inventario (kardex) · Prove
 - **Exportar a PDF y Excel** en Productos, Inventario (kardex), Ventas, Proveedores, Usuarios y Verificaciones. Se exportan todos los registros que cumplen los filtros activos, no solo la página visible (`jspdf` + `jspdf-autotable` y `exceljs`, cargados solo al exportar).
 - Iconos de [`lucide-react`](https://lucide.dev); logo y favicon propios (`shared/ui/Logo.jsx`, `public/favicon.svg`).
 
+## Escáner de productos en Ventas (Teachable Machine)
+
+En **Ventas → Nueva venta**, el botón **Escanear producto** abre la cámara: el vendedor muestra el artículo y, si el modelo lo reconoce con 85 % de confianza o más durante un momento, se agrega al carrito (respetando el stock). También puede desactivarse el agregado automático para confirmar cada producto.
+
+**Modelo incluido:** `frontend/public/modelos/productos/` trae un modelo ya entrenado con 10 productos (auriculares AUD-001, mochila ACC-001, gorra ACC-002, lentes ACC-004, agua San Luis BEB-001, Coca-Cola BEB-002, celular TEC-006, mouse TEC-004, taza HOG-001 y cuaderno UTI-001) más `Fondo`. Se entrenó con la imagen del catálogo y con fotos reales libres de Wikimedia Commons, con la misma arquitectura y formato que exporta Teachable Machine (MobileNet v2 0.35 + capa de clasificación). Acierta alrededor del 84 % con fotos reales que no vio al entrenar. El resto de productos se agrega al carrito con el buscador.
+
+Para entrenarlo con productos reales en [Teachable Machine](https://teachablemachine.withgoogle.com/train/image) (proyecto de imagen estándar):
+
+1. Una clase por producto, **con el SKU exacto como nombre** (por ejemplo `AUD-001`), más una clase **`Fondo`** con la cámara sin ningún producto.
+2. En cada clase, grabar con la cámara web unas 150–300 imágenes: distintos ángulos, distancias y luz, y con la mano sosteniendo el producto.
+3. **Entrenar modelo** y probarlo en la vista previa.
+4. **Exportar modelo → TensorFlow.js → Descargar** y copiar `model.json`, `metadata.json` y `weights.bin` en `frontend/public/modelos/productos/`.
+
+Al agregar un producto nuevo al catálogo hay que añadir su clase, volver a entrenar y reemplazar esos archivos (conviene guardar el proyecto de Teachable Machine para no empezar de cero). El modelo se ejecuta en el navegador con el TensorFlow.js que ya incluye face-api; el código está en `frontend/src/features/ventas/escaner/`.
+
 ## Reglas de inventario
 
 - El **stock nunca se edita directamente**: solo cambia mediante movimientos del **kardex** (entrada, venta, devolución, merma, ajuste). El movimiento y el stock se guardan en la misma transacción.

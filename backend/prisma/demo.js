@@ -1,11 +1,11 @@
-// Datos de demostración: 5 proveedores, sus productos y un historial de kardex de las últimas 4 semanas.
+// Datos de demostración: 6 proveedores, sus productos y un historial de kardex de las últimas 4 semanas.
 // Ejecutar DESPUÉS de crear la cuenta de administrador. Se puede correr varias veces: lo que ya existe se omite.
 //   npm run db:demo
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-const CATEGORIAS = ["Audio", "Tecnología", "Accesorios", "Hogar", "Calzado"];
+const CATEGORIAS = ["Audio", "Tecnología", "Accesorios", "Hogar", "Calzado", "Bebidas", "Útiles"];
 
 // Empresas ficticias (RUC de 11 dígitos inventados)
 const PROVEEDORES = [
@@ -14,6 +14,7 @@ const PROVEEDORES = [
   { clave: "urbano", nombre: "Estilo Urbano Perú S.A.C.", ruc: "20608745219", telefono: "01 425 7783", email: "comercial@estilourbano.pe", direccion: "Av. Gamarra 1020, La Victoria" },
   { clave: "casa", nombre: "Casa & Diseño Mayorista S.R.L.", ruc: "20547398112", telefono: "01 264 9031", email: "mayorista@casaydiseno.pe", direccion: "Av. Aviación 2875, San Borja" },
   { clave: "paso", nombre: "Paso Firme Calzados S.A.C.", ruc: "20601538874", telefono: "044 29 8814", email: "ventas@pasofirme.pe", direccion: "Calle Los Laureles 312, El Porvenir, Trujillo" },
+  { clave: "bebidas", nombre: "Distribuidora Bebidas del Norte S.A.C.", ruc: "20609317745", telefono: "01 532 6610", email: "pedidos@bebidasdelnorte.pe", direccion: "Av. Industrial 3410, Independencia" },
 ];
 
 // [sku, nombre, descripción, categoría, proveedor, precio, costo, stock mínimo, imagen]
@@ -27,6 +28,7 @@ const PRODUCTOS = [
   ["TEC-003", "Teclado mecánico", "Switches rojos, retroiluminación RGB, distribución en español.", "Tecnología", "tecno", 99.0, 58.0, 4, "teclado1.jpeg"],
   ["TEC-004", "Mouse inalámbrico", "Silencioso, 1600 DPI, receptor USB.", "Tecnología", "tecno", 35.0, 18.5, 8, "productos/mouse.svg"],
   ["TEC-005", "Cargador rápido 20 W", "USB-C con certificación de seguridad.", "Tecnología", "tecno", 45.0, 22.0, 10, "productos/cargador.svg"],
+  ["TEC-006", "Smartphone 128 GB", "Pantalla de 6,5\", doble cámara y batería de 5000 mAh.", "Tecnología", "tecno", 899.0, 690.0, 3, "productos/celular.svg"],
   ["ACC-001", "Mochila urbana", "Compartimento acolchado para laptop de 15\".", "Accesorios", "urbano", 39.5, 21.0, 6, "mochila1.jpeg"],
   ["ACC-002", "Gorra deportiva", "Ajustable, tela transpirable.", "Accesorios", "urbano", 25.0, 11.0, 8, "productos/gorra.svg"],
   ["ACC-003", "Billetera de cuero", "Cuero genuino con protección RFID.", "Accesorios", "urbano", 49.9, 24.0, 5, "productos/billetera.svg"],
@@ -38,6 +40,9 @@ const PRODUCTOS = [
   ["CAL-001", "Zapatillas deportivas", "Suela amortiguada, tallas 38 a 44.", "Calzado", "paso", 74.9, 42.0, 6, "zapatillas1.jpeg"],
   ["CAL-002", "Sandalias de playa", "Material antideslizante, tallas 36 a 43.", "Calzado", "paso", 22.9, 10.5, 8, "productos/sandalias.svg"],
   ["CAL-003", "Botines de cuero", "Cuero engrasado con suela de caucho.", "Calzado", "paso", 159.0, 95.0, 3, "productos/botines.svg"],
+  ["BEB-001", "Agua San Luis sin gas 625 ml", "Agua de mesa en botella plástica.", "Bebidas", "bebidas", 1.5, 0.85, 24, "productos/agua.svg"],
+  ["BEB-002", "Coca-Cola 500 ml", "Gaseosa en botella plástica personal.", "Bebidas", "bebidas", 3.0, 1.9, 24, "productos/gaseosa.svg"],
+  ["UTI-001", "Cuaderno A4 cuadriculado", "100 hojas, tapa dura con espiral.", "Útiles", "casa", 8.5, 4.2, 20, "productos/cuaderno.svg"],
 ];
 
 // Historial por producto: [días atrás, motivo, cantidad (con signo), quién] → se aplica en orden.
@@ -63,6 +68,10 @@ const HISTORIAL = {
   "CAL-001": [[16, "COMPRA", 18, 1], [5, "COMPRA", 12, 1]],
   "CAL-002": [[14, "COMPRA", 36, 2], [2, "MERMA", -1, 2]],
   "CAL-003": [[13, "COMPRA", 4, 1], [1, "CONTEO", -2, 0]],
+  "BEB-001": [[6, "COMPRA", 96, 1], [2, "MERMA", -2, 1]],
+  "BEB-002": [[6, "COMPRA", 72, 2]],
+  "TEC-006": [[5, "COMPRA", 10, 1]],
+  "UTI-001": [[5, "COMPRA", 60, 2], [1, "MERMA", -1, 2]],
 };
 
 const TIPO = { COMPRA: "ENTRADA", MERMA: "SALIDA", CONTEO: "AJUSTE" };
