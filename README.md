@@ -53,6 +53,14 @@ En **Ventas → Nueva venta**, el botón **Escanear producto** abre la cámara: 
 
 **Modelo incluido:** `frontend/public/modelos/productos/` trae un modelo ya entrenado con 10 productos (auriculares AUD-001, mochila ACC-001, gorra ACC-002, lentes ACC-004, agua San Luis BEB-001, Coca-Cola BEB-002, celular TEC-006, mouse TEC-004, taza HOG-001 y cuaderno UTI-001) más `Fondo`. Se entrenó con la imagen del catálogo y con fotos reales libres de Wikimedia Commons, con la misma arquitectura y formato que exporta Teachable Machine (MobileNet v2 0.35 + capa de clasificación). Acierta alrededor del 84 % con fotos reales que no vio al entrenar. El resto de productos se agrega al carrito con el buscador.
 
+**Archivos del modelo** (formato TensorFlow.js que exporta Teachable Machine):
+
+- `model.json`: estructura de la red neuronal y el índice de sus pesos.
+- `metadata.json`: nombres de las clases en orden; cada clase se llama como el **SKU** del producto, así el resultado se conecta directo con el catálogo.
+- `weights.bin`: los pesos aprendidos (~2,2 MB).
+
+`features/ventas/escaner/modeloProductos.js` los carga con `tf.loadLayersModel` y clasifica cada fotograma (recorte cuadrado de 224×224, como Teachable Machine); `EscanerProducto.jsx` promedia las lecturas y agrega el producto al carrito.
+
 Para entrenarlo con productos reales en [Teachable Machine](https://teachablemachine.withgoogle.com/train/image) (proyecto de imagen estándar):
 
 1. Una clase por producto, **con el SKU exacto como nombre** (por ejemplo `AUD-001`), más una clase **`Fondo`** con la cámara sin ningún producto.
@@ -71,25 +79,38 @@ Al agregar un producto nuevo al catálogo hay que añadir su clase, volver a ent
 ## Arquitectura
 
 ```
-backend/src/
-├── config/env.js                 configuración validada al arrancar
-├── shared/
-│   ├── domain/                   reglas puras: biometría, seguridad, acciones, fechas
-│   ├── errors/                   errores tipados → HTTP
-│   ├── http/                     validación (zod), cookies, middlewares de sesión/módulo/rostro
-│   └── infrastructure/           Prisma, cifrado, contraseñas, almacenamiento de imágenes
-├── modules/<módulo>/
-│   ├── application/              casos de uso (no conocen Express ni Prisma)
-│   ├── infrastructure/           repositorios Prisma
-│   └── http/                     rutas + esquemas de validación
-├── container.js                  único lugar donde se conectan las dependencias
-└── app.js                        crea la app (local: server.js · Vercel: api/index.js)
+backend/
+├── prisma/
+│   ├── schema.prisma             modelo de datos (14 tablas, incluida sesiones)
+│   ├── migrations/               historial de cambios de la base de datos
+│   ├── seed.js                   módulos y roles iniciales
+│   └── demo.js                   datos de demostración
+└── src/
+    ├── config/env.js             configuración validada al arrancar
+    ├── shared/
+    │   ├── domain/               reglas puras: biometría, seguridad, acciones, fechas
+    │   ├── errors/               errores tipados → HTTP
+    │   ├── http/                 validación (zod), cookies, middlewares de sesión/módulo/admin/rostro
+    │   └── infrastructure/       Prisma, cifrado, contraseñas, almacenamiento de imágenes
+    ├── modules/<módulo>/
+    │   ├── application/          casos de uso (no conocen Express ni Prisma)
+    │   ├── infrastructure/       repositorios Prisma
+    │   └── http/                 rutas + esquemas de validación
+    ├── modules/auth/
+    │   ├── application/          LoginService, SesionService (sesiones con estado), VerificadorFacial…
+    │   └── infrastructure/       JwtTokenService, PrismaSesionRepository, PrismaRostroRepository
+    ├── container.js              único lugar donde se conectan las dependencias
+    └── app.js                    crea la app (local: server.js · Vercel: api/index.js)
 
-frontend/src/
-├── app/                          router y registro de módulos (modulos.js)
-├── features/<módulo>/            api.js · hooks · componentes · página
-├── lib/face/                     cámara, captura y escaneo facial
-└── shared/                       cliente HTTP, hooks y componentes de interfaz
+frontend/
+├── public/modelos/productos/     modelo del escáner (Teachable Machine): model.json · metadata.json · weights.bin
+└── src/
+    ├── app/                      router y registro de módulos (modulos.js)
+    ├── features/<módulo>/        api.js · hooks · componentes · página
+    ├── features/auth/            login, AuthContext y validación de la sesión al cambiar de módulo
+    ├── features/ventas/escaner/  escáner de productos: cámara, carga del modelo y clasificación
+    ├── lib/face/                 cámara, captura y escaneo facial
+    └── shared/                   cliente HTTP, hooks y componentes de interfaz
 ```
 
 Principios: cada capa depende de abstracciones inyectadas (repositorios, servicios), no de implementaciones. Agregar un módulo es crear su carpeta y registrarlo en `container.js` (backend) y en `modulos.js` (frontend).
